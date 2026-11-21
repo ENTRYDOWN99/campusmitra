@@ -1,0 +1,103 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { Login } from './pages/Login';
+import { StudentDashboard } from './pages/student/StudentDashboard';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { StaffDashboard } from './pages/staff/StaffDashboard';
+import { FacultyDashboard } from './pages/faculty/FacultyDashboard';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { AccessDenied } from './components/common/AccessDenied';
+
+const RootRedirect: React.FC = () => {
+  const { currentUser, role, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!currentUser || !role) {
+    return <Navigate to="/login" replace />;
+  }
+
+  switch (role) {
+    case 'ADMIN':
+      return <Navigate to="/admin" replace />;
+    case 'FACULTY':
+      return <Navigate to="/faculty" replace />;
+    case 'STAFF':
+      return <Navigate to="/staff" replace />;
+    case 'STUDENT':
+      return <Navigate to="/student" replace />;
+    default:
+      return <Navigate to="/login" replace />;
+  }
+};
+
+export const App: React.FC = () => {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes>
+            <Route path="/" element={<RootRedirect />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Student Protected Route */}
+            <Route
+              path="/student/*"
+              element={
+                <ProtectedRoute allowedRoles={['STUDENT']}>
+                  <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Protected Route */}
+            <Route
+              path="/admin/*"
+              element={
+                <ProtectedRoute allowedRoles={['ADMIN']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Staff Protected Route */}
+            <Route
+              path="/staff/*"
+              element={
+                <ProtectedRoute allowedRoles={['STAFF']}>
+                  <StaffDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Faculty Protected Route */}
+            <Route
+              path="/faculty/*"
+              element={
+                <ProtectedRoute allowedRoles={['FACULTY']}>
+                  <FacultyDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* 403 Access Denied explicit page */}
+            <Route path="/403" element={<AccessDenied />} />
+
+            {/* Catch-all redirect */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ToastProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+};
+
+export default App;

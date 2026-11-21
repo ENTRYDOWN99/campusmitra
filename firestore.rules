@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('ADMIN');
+    }
+
+    function isSuperAdmin() {
+      return isAdmin() && getUserData().isSuperAdmin == true;
+    }
+
+    function isFaculty() {
+      return hasRole('FACULTY');
+    }
+
+    function isStaff() {
+      return hasRole('STAFF');
+    }
+
+    function isStudent() {
+      return hasRole('STUDENT');
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      // Only Admin can create users or change roles
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
+      allow delete: if isSuperAdmin();
+    }
+
+    // --- Admin Setup Collections ---
+    match /departments/{deptId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /faculty_profiles/{facultyId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /user_permissions/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // --- Faculty Status ---
+    match /faculty_status/{facultyId} {
+      allow read: if isAuthenticated();
+      allow write: if (isFaculty() && request.auth.uid == facultyId) || isAdmin();
+    }
+
+    // --- Virtual Queue ---
+    match /queues/{facultyId}/entries/{entryId} {
+      allow read: if isAuthenticated();
+      // Student can join queue (create entry for self)
+      allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
+      // Faculty can update status (call next, mark complete, skip); student can cancel own waiting ticket
+      allow update: if (isFaculty() && request.auth.uid == facultyId) || 
+                      (isStudent() && resource.data.studentId == request.auth.uid && request.resource.data.status == 'CANCELLED') ||
+                      isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // --- Appointments ---
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.studentId == request.auth.uid || 
+        resource.data.facultyId == request.auth.uid || 
+        isAdmin()
+      );
+      // Student can request appointment
+      allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
+      // Faculty can accept/reject/reschedule/complete; student can cancel
+      allow update: if (isFaculty() && resource.data.facultyId == request.auth.uid) ||
+                      (isStudent() && resource.data.studentId == request.auth.uid) ||
+                      isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // --- Feedback ---
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin() || (isFaculty() && resource.data.facultyId == request.auth.uid);
+      allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // --- Complaints (Public board & updates) ---
+    match /complaints/{complaintId} {
+      // Content has alias only, no identity fields
+      allow read: if isAuthenticated();
+      // Students can submit complaints
+      allow create: if isStudent() && request.resource.data.status == 'SUBMITTED';
+      // Transitions controlled by role
+      allow update: if isAdmin() || 
+                      (isStaff() && resource.data.assignedToUserId == request.auth.uid) ||
+                      (isStudent() && resource.data.status in ['RESOLVED', 'CLOSED', 'REOPENED']);
+      allow delete: if isSuperAdmin();
+    }
+
+    // --- Complaint Identity Vault (ADMIN ONLY) ---
+    match /complaint_identity_vault/{complaintId} {
+      // STRICT: Only Admin can read identity vault. Faculty, Staff and Students CANNOT read.
+      allow read: if isAdmin();
+      // Students write vault entry upon complaint submission
+      allow create: if isStudent() && request.resource.data.realUserId == request.auth.uid;
+      allow update: if false; // Immutable
+      allow delete: if isSuperAdmin();
+    }
+
+    match /complaint_updates/{updateId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isAdmin() || isStaff() || isFaculty());
+      allow update, delete: if isAdmin();
+    }
+
+    match /complaint_reactions/{reactionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // --- Identity Access Log (Append-Only) ---
+    match /identity_access_log/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.accessedByUserId == request.auth.uid;
+      allow update, delete: if false; // Append-only
+    }
+
+    // --- Rulebooks & Sections ---
+    match /rulebooks/{rulebookId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /rulebook_sections/{sectionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /chat_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // --- KT Module ---
+    match /kt_results/{resultId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /kt_students/{studentKtId} {
+      // Student can ONLY read own KT data. Admin and Faculty can read all.
+      allow read: if isAdmin() || isFaculty() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /kt_study_files/{fileId} {
+      // Study files visible to students ONLY if approvalStatus is APPROVED
+      allow read: if isAdmin() || isFaculty() || (isStudent() && resource.data.approvalStatus == 'APPROVED');
+      // Faculty can upload with PENDING status
+      allow create: if isFaculty() && request.resource.data.approvalStatus == 'PENDING';
+      // Admin approves or updates
+      allow update, delete: if isAdmin();
+    }
+
+    match /kt_timetable/{timetableId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /kt_status_history/{historyId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // --- Notifications ---
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && (resource.data.recipientUserId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.recipientUserId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.recipientUserId == request.auth.uid;
+    }
+
+    // --- Audit Logs (Append-Only) ---
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+      allow update, delete: if false; // Append-only
+    }
+  }
+}

@@ -1,0 +1,307 @@
+/**
+ * CampusMitra Data Model Types
+ * Role-based College Campus Web App
+ */
+
+export type UserRole = 'STUDENT' | 'ADMIN' | 'STAFF' | 'FACULTY';
+
+export interface BaseEntity {
+  id: string;
+  createdAt: string; // ISO string for local/client, serverTimestamp in Firestore
+  updatedAt: string;
+}
+
+export interface User extends BaseEntity {
+  email: string;
+  fullName: string;
+  role: UserRole;
+  isSuperAdmin?: boolean; // For ADMIN role
+  isHOD?: boolean; // For FACULTY role
+  departmentId?: string;
+  phone?: string;
+  studentRollNo?: string;
+  avatarUrl?: string;
+  isActive: boolean;
+}
+
+export interface Department extends BaseEntity {
+  code: string;
+  name: string;
+  description?: string;
+  hodFacultyId?: string;
+}
+
+export interface Room extends BaseEntity {
+  roomNumber: string;
+  building: string;
+  floor: number;
+  departmentId?: string;
+  type: 'CABIN' | 'CLASSROOM' | 'LAB' | 'OFFICE';
+  name?: string;
+}
+
+export interface Subject extends BaseEntity {
+  code: string;
+  name: string;
+  departmentId: string;
+  semester: number;
+  credits: number;
+}
+
+export interface FacultyProfile extends BaseEntity {
+  designation: string;
+  departmentId: string;
+  cabinRoomId: string;
+  subjectsTaught: string[]; // subjectIds
+  bio?: string;
+  consultationHours?: string;
+}
+
+export interface UserPermissions {
+  id: string; // userId
+  modules: {
+    rulebookAdmin: boolean;
+    complaintsAdmin: boolean;
+    facultySetup: boolean;
+    ktAdmin: boolean;
+    analyticsAdmin: boolean;
+  };
+  updatedAt: string;
+}
+
+export type FacultyAvailabilityStatus = 'AVAILABLE' | 'BUSY' | 'IN_CLASS' | 'ON_LEAVE';
+
+export interface FacultyStatus {
+  id: string; // facultyId
+  status: FacultyAvailabilityStatus;
+  returnTime?: string;
+  locationText?: string;
+  lastUpdatedBy: string;
+  updatedAt: string;
+}
+
+export type QueueStatus = 'WAITING' | 'CALLED' | 'COMPLETED' | 'SKIPPED' | 'CANCELLED';
+
+export interface QueueEntry extends BaseEntity {
+  facultyId: string;
+  studentId: string;
+  studentName: string;
+  studentRollNo?: string;
+  tokenNumber: number;
+  status: QueueStatus;
+  notes?: string;
+  joinedAt: string;
+  calledAt?: string;
+  completedAt?: string;
+}
+
+export type AppointmentStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'RESCHEDULED' | 'COMPLETED' | 'CANCELLED';
+
+export interface Appointment extends BaseEntity {
+  facultyId: string;
+  studentId: string;
+  studentName: string;
+  slotDateTime: string;
+  durationMinutes: number;
+  reason: string;
+  status: AppointmentStatus;
+  facultyNote?: string;
+}
+
+export interface Feedback {
+  id: string;
+  type: 'QUEUE' | 'APPOINTMENT';
+  facultyId: string;
+  studentId: string;
+  rating: number; // 1-5
+  comments?: string;
+  createdAt: string;
+}
+
+export type ComplaintCategory = 'TEACHER' | 'STUDENT' | 'FACILITY' | 'OTHER';
+
+export type ComplaintStatus =
+  | 'SUBMITTED'
+  | 'UNDER_REVIEW'
+  | 'PUBLISHED'
+  | 'ASSIGNED'
+  | 'IN_PROGRESS'
+  | 'RESOLVED'
+  | 'CLOSED'
+  | 'REOPENED'
+  | 'REJECTED_SPAM';
+
+export interface Complaint extends BaseEntity {
+  alias: string; // e.g. "Student-7F3A"
+  category: ComplaintCategory;
+  subject: string;
+  description: string;
+  photoUrls: string[];
+  status: ComplaintStatus;
+  targetEntityId?: string;
+  targetEntityName?: string;
+  assignedToUserId?: string;
+  assignedToRole?: 'STAFF' | 'FACULTY';
+  escalatedToPrincipal: boolean;
+  escalatedAt?: string;
+  thumbsUpCount: number;
+  thumbsDownCount: number;
+}
+
+export interface ComplaintIdentityVault {
+  id: string; // complaintId
+  realUserId: string;
+  realUserEmail: string;
+  realUserName: string;
+  studentRollNo?: string;
+  submittedAt: string;
+}
+
+export interface ComplaintUpdate {
+  id: string;
+  complaintId: string;
+  authorId: string;
+  authorRole: UserRole;
+  updateText: string;
+  proofPhotoUrls: string[];
+  previousStatus?: ComplaintStatus;
+  newStatus?: ComplaintStatus;
+  createdAt: string;
+}
+
+export interface ComplaintReaction {
+  id: string; // complaintId_userId
+  complaintId: string;
+  userId: string;
+  reactionType: 'UP' | 'DOWN';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IdentityAccessLog {
+  id: string;
+  complaintId: string;
+  accessedByUserId: string;
+  accessedByEmail: string;
+  reason: string;
+  accessedAt: string;
+}
+
+export interface Rulebook extends BaseEntity {
+  title: string;
+  version: string;
+  isLive: boolean;
+  publishedAt?: string;
+  uploadedBy: string;
+}
+
+export interface RulebookSection extends BaseEntity {
+  rulebookId: string;
+  sectionName: string;
+  clauseNumber: string;
+  pageNumber: number;
+  content: string;
+  tags: string[];
+}
+
+export interface ChatLog {
+  id: string;
+  rulebookId?: string;
+  question: string;
+  answer?: string;
+  language: 'en' | 'hi' | 'hinglish' | 'unknown';
+  sourceSections: {
+    sectionName: string;
+    pageNumber: number;
+    clauseNumber: string;
+  }[];
+  wasAnswered: boolean;
+  createdAt: string;
+}
+
+export interface KTResult extends BaseEntity {
+  examSession: string; // e.g. "Winter 2026"
+  batchYear: string;
+  semester: number;
+  resultFileUrl?: string;
+  publishedBy: string;
+  isFinal: boolean;
+}
+
+export type KTStudentStatus = 'PENDING' | 'APPEARED' | 'CLEARED' | 'FAILED';
+
+export interface KTStudent extends BaseEntity {
+  ktResultId?: string;
+  studentId: string;
+  studentRollNo: string;
+  studentName: string;
+  subjectId: string;
+  subjectCode: string;
+  subjectName: string;
+  semester: number;
+  internalMarks?: number;
+  externalMarks?: number;
+  status: KTStudentStatus;
+  attemptNumber: number;
+}
+
+export type StudyFileApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface KTStudyFile extends BaseEntity {
+  subjectId: string;
+  subjectCode: string;
+  title: string;
+  description?: string;
+  fileUrl: string;
+  fileType: string;
+  uploadedByFacultyId: string;
+  approvalStatus: StudyFileApprovalStatus;
+  approvedByAdminId?: string;
+}
+
+export interface KTTimetable extends BaseEntity {
+  examSession: string;
+  subjectId: string;
+  subjectCode: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomOrHall: string;
+  publishedBy: string;
+}
+
+export interface KTStatusHistory {
+  id: string;
+  studentId: string;
+  subjectId: string;
+  oldStatus: KTStudentStatus;
+  newStatus: KTStudentStatus;
+  changedByUserId: string;
+  remark?: string;
+  timestamp: string;
+}
+
+export type NotificationType = 'QUEUE' | 'APPOINTMENT' | 'COMPLAINT' | 'KT' | 'SYSTEM';
+
+export interface Notification {
+  id: string;
+  recipientUserId: string;
+  title: string;
+  body: string;
+  type: NotificationType;
+  linkUrl?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actorUserId: string;
+  actorEmail: string;
+  actorRole: UserRole;
+  action: string;
+  targetCollection: string;
+  targetDocumentId: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
