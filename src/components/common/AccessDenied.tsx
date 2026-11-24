@@ -18,8 +18,6 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({ requiredRole }) => {
         return '/admin';
       case 'FACULTY':
         return '/faculty';
-      case 'STAFF':
-        return '/staff';
       case 'STUDENT':
         return '/student';
       default:

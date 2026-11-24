@@ -123,14 +123,14 @@ export const UserManager: React.FC<UserManagerProps> = ({
             Pre-registered User Accounts
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Step 4: Create pre-registered user accounts with roles (STUDENT, ADMIN, STAFF, FACULTY).
+            Step 4: Create pre-registered user accounts with roles (STUDENT, ADMIN, FACULTY).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Role Filter */}
           <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 text-xs">
-            {(['ALL', 'STUDENT', 'FACULTY', 'STAFF', 'ADMIN'] as const).map((r) => (
+            {(['ALL', 'STUDENT', 'FACULTY', 'ADMIN'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setFilterRole(r)}
@@ -213,7 +213,6 @@ export const UserManager: React.FC<UserManagerProps> = ({
               >
                 <option value="STUDENT">STUDENT (Blue)</option>
                 <option value="FACULTY">FACULTY (Green)</option>
-                <option value="STAFF">STAFF (Orange)</option>
                 <option value="ADMIN">ADMIN (Pink/Red)</option>
               </select>
             </div>

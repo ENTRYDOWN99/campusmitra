@@ -153,7 +153,7 @@ export const ComplaintSubmissionForm: React.FC<Props> = ({ onSuccess }) => {
           </span>
           <h2 className="text-2xl font-extrabold text-slate-900">Your Identity is Protected</h2>
           <p className="text-slate-600 text-sm max-w-md mx-auto">
-            Your complaint has been registered with a randomly generated public identifier. College staff and teachers will never see your name or roll number.
+            Your complaint has been registered with a randomly generated public identifier. College teachers and peers will never see your name or roll number.
           </p>
         </div>
 
@@ -200,7 +200,7 @@ export const ComplaintSubmissionForm: React.FC<Props> = ({ onSuccess }) => {
             Submit a Campus Grievance with Absolute Privacy
           </h2>
           <p className="text-blue-100/90 text-xs sm:text-sm leading-relaxed">
-            Every submission generates a cryptographic random alias (e.g. <span className="font-mono font-bold text-amber-300">Student-7F3A</span>). Your real name and roll number are stored exclusively in the isolated <span className="underline decoration-amber-400 font-semibold">Identity Vault</span>, invisible to professors and staff.
+            Every submission generates a cryptographic random alias (e.g. <span className="font-mono font-bold text-amber-300">Student-7F3A</span>). Your real name and roll number are stored exclusively in the isolated <span className="underline decoration-amber-400 font-semibold">Identity Vault</span>, invisible to professors and peers.
           </p>
         </div>
       </div>

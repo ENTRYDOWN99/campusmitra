@@ -23,7 +23,7 @@
 - **Audited Admin Identity Reveal:** Admins can only view the student's true identity after entering a mandatory reason, permanently recorded in `identity_access_log`.
 - **24-Hour SLA Timer & Escalation:** Flags complaints unreviewed for over 24 hours as **"ESCALATED to Principal"**.
 - **Public Feed & Reactions:** Publicly viewable grievances display the alias only and allow exactly one reaction (thumbs up/down) per user.
-- **Staff Resolution Work Orders:** Assigned non-teaching staff submit repair progress updates, upload proof of completion, and mark tasks as resolved.
+- **Resolution Updates & Action Logs:** Assigned Department Heads (Faculty/HOD) and Administrators submit progress notes, upload proof of completion, and mark tasks as resolved.
 
 ### 2. Rulebook Chatbot
 - **Admin Section Parser & Editor:** Administrative tools to ingest, edit, tag, and publish clauses with page numbers and clause tags.
@@ -52,9 +52,8 @@
 | Role | Color Theme | Dashboard Capabilities |
 |---|---|---|
 | **STUDENT** | **Blue** (`bg-blue-600`) | Query Rulebook Chatbot; submit anonymous complaints; track own complaint status & reopen; view Faculty Finder status; join live virtual queue (1 token); book consultation appointments; view personal KT results & timetable; download approved study materials. |
-| **ADMIN** (incl. Super Admin) | **Pink / Red** (`bg-rose-600`) | Setup Wizard (departments, rooms, subjects, faculty profiles, accounts, module permissions); review & moderate complaints; audited access to student identity vault; assign complaints to staff; publish & rollback rulebooks; verify and publish KT results; approve study files; publish re-exam timetable; view executive analytics & audit logs. |
-| **STAFF** (Non-teaching) | **Orange** (`bg-amber-600`) | View assigned facility complaints; post work progress updates; upload photo proof of resolution; mark complaints resolved; consult rulebook chatbot; search faculty cabin locations; receive work notifications. |
-| **FACULTY** (incl. HOD) | **Green** (`bg-emerald-600`) | Broadcast live cabin status (location + return time); manage virtual queue (call next, mark complete, skip no-show); manage appointments (accept, reject, reschedule); view KT batch statistics; upload study notes & question papers; view public complaint board (alias only); query chatbot. |
+| **ADMIN** (incl. Super Admin) | **Pink / Red** (`bg-rose-600`) | Setup Wizard (departments, rooms, subjects, faculty profiles, accounts, module permissions); review & moderate complaints; audited access to student identity vault; assign complaints to faculty/HOD; publish & rollback rulebooks; verify and publish KT results; approve study files; publish re-exam timetable; view executive analytics & audit logs. |
+| **FACULTY** (incl. HOD) | **Green** (`bg-emerald-600`) | Broadcast live cabin status (location + return time); manage virtual queue (call next, mark complete, skip no-show); manage appointments (accept, reject, reschedule); view KT batch statistics; upload study notes & question papers; review assigned department complaints; view public complaint board (alias only); query chatbot. |
 
 ---
 
@@ -78,14 +77,14 @@ capmus sloution/
 │   │   ├── admin/          # Admin setup wizard, rulebook editor, KT manager, analytics & audit
 │   │   ├── chatbot/        # Rulebook chatbot UI, citation previews, and conversation logs
 │   │   ├── common/         # Role badges, protected route gates, setup banners, toast, notifications
-│   │   ├── complaints/     # Complaint forms, public board, moderation, and staff work orders
+│   │   ├── complaints/     # Complaint forms, public board, and moderation
 │   │   ├── faculty/        # Status broadcaster, queue manager, appointments, and KT uploads
 │   │   ├── layout/         # Responsive app layout, desktop sidebar, and mobile navigation
 │   │   └── student/        # Faculty finder, student queue ticket, personal complaints, KT view
 │   ├── context/            # React context providers (AuthContext, ToastContext)
 │   ├── firebase/           # Firebase initialization, seed data, and demo user constants
 │   ├── hooks/              # Custom hooks (e.g. useCollegeSetup)
-│   ├── pages/              # Top-level page routes for Auth, Student, Admin, Staff, and Faculty
+│   ├── pages/              # Top-level page routes for Auth, Student, Admin, and Faculty
 │   ├── services/           # DB service (with local reactive fallback), Gemini service, complaint & KT services
 │   ├── types/              # Comprehensive TypeScript interfaces for all Firestore data entities
 │   ├── App.tsx             # Main routing configuration with role-based Route Guards
@@ -179,7 +178,6 @@ The application includes pre-configured demo personas. When `DEMO_MODE = true`, 
 |---|---|---|---|
 | **ADMIN** | `admin@demo.edu` *(or admin@campusmitra.edu)* | `123456` | Dr. Rajesh Sharma (Dean / Super Admin) |
 | **FACULTY** | `faculty@demo.edu` *(or faculty@campusmitra.edu)* | `123456` | Prof. Sneha Deshmukh (Head of CS Department) |
-| **STAFF** | `staff@demo.edu` *(or staff@campusmitra.edu)* | `123456` | Ramesh Pawar (Facilities & Maintenance Lead) |
 | **STUDENT** | `student@demo.edu` *(or student@campusmitra.edu)* | `123456` | Aarav Verma (Roll No: CS-2023-042) |
 
 ---
@@ -200,7 +198,7 @@ The application includes pre-configured demo personas. When `DEMO_MODE = true`, 
 | `feedback` | Post-consultation student feedback ratings and suggestions. |
 | `complaints` | Public grievance documents containing alias (`Student-XXXX`), categories, text, and photo URLs. |
 | `complaint_identity_vault` | **Admin-only** collection holding true student IDs unlinked from public queries. |
-| `complaint_updates` | Threaded progress logs, notes, and resolution proofs posted by Staff and Admins. |
+| `complaint_updates` | Threaded progress logs, notes, and resolution proofs posted by Faculty and Admins. |
 | `complaint_reactions` | User reactions on public complaints (strict 1 vote per user). |
 | `identity_access_log` | Append-only audit trail logging whenever an Admin views an identity in the vault. |
 | `rulebooks` | Versioned university rulebooks with title, academic year, and live flags. |
@@ -222,9 +220,8 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 
 - **Role Verification:** Requests extract `get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role` to verify authorization.
 - **Admin Full Access:** Admins have read/write access to structural configuration (`departments`, `rooms`, `subjects`, `faculty_profiles`, `users`, `rulebooks`, `kt_results`).
-- **Identity Vault Isolation:** `complaint_identity_vault` allows `read` **only** to users with `role == 'ADMIN'`. Students, Faculty, and Staff are rejected (HTTP 403). Writes are permitted only during initial student creation.
+- **Identity Vault Isolation:** `complaint_identity_vault` allows `read` **only** to users with `role == 'ADMIN'`. Students and Faculty are rejected (HTTP 403). Writes are permitted only during initial student creation.
 - **Complaint Reads:** Public complaint board documents in `complaints` contain no sensitive IDs and can be read by all authenticated users.
-- **Staff Restrictions:** Staff can update only complaints assigned to them (`resource.data.assignedToStaffId == request.auth.uid`), posting progress notes and resolution proofs.
 - **Student KT Isolation:** In `kt_students`, students can only read records where `resource.data.studentId == request.auth.uid`. Querying other students' grades is rejected.
 - **Study Files Moderation:** Students can only read `kt_study_files` where `resource.data.approvalStatus == 'APPROVED'`. Faculty can create records with status `'PENDING'`.
 - **Append-Only Logs:** Collections `identity_access_log` and `audit_logs` allow create operations but strictly disallow update or delete operations to prevent tampering.
@@ -233,10 +230,10 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 
 ## ✅ Phase Checklist
 
-- [x] **PHASE 1 - Foundation:** Project setup, Firebase config, auth, role-based routing, 4 colored dashboards, full Firestore data model, complete server-side security rules, and seed script with 4 demo accounts.
+- [x] **PHASE 1 - Foundation:** Project setup, Firebase config, auth, role-based routing, 3 colored dashboards, full Firestore data model, complete server-side security rules, and seed script with 3 demo accounts.
 - [x] **PHASE 2 - Admin Setup (C1):** Ordered administrative setup wizard (departments, rooms, subjects, faculty profiles, user accounts, permissions), plus the *"Setup Incomplete"* banner on Faculty Finder.
 - [x] **PHASE 3 - Faculty Finder (C2):** Live faculty status broadcasting, Path 1 Virtual Queue with real-time tokens & calling alerts, Path 2 Consultation Appointments with double-booking prevention, post-meeting feedback, and notification events.
-- [x] **PHASE 4 - Complaints (Identity Hidden):** Anonymous submission with cryptographic random aliases (`Student-XXXX`), isolated `complaint_identity_vault`, audited identity access with recorded reasons, 24-hour SLA auto-escalation to Principal, public board with 1 reaction per user, and staff work order resolution workflow.
+- [x] **PHASE 4 - Complaints (Identity Hidden):** Anonymous submission with cryptographic random aliases (`Student-XXXX`), isolated `complaint_identity_vault`, audited identity access with recorded reasons, 24-hour SLA auto-escalation to Principal, public board with 1 reaction per user, and department resolution workflow.
 - [x] **PHASE 5 - Rulebook Chatbot:** Admin rulebook text ingestion and section splitting, side-by-side sandbox tester, versioning & rollback, multilingual answer synthesis (English, Hindi, Hinglish), clickable source citations, strict out-of-rulebook fallback with office contacts, and unanswered question logging.
 - [x] **PHASE 6 - KT Module:** Admin CSV result ingestion and preview, candidate flagging, study material moderation (Faculty upload &rarr; Admin approve &rarr; Student view), supplementary timetable publisher, and student private result view.
 - [x] **PHASE 7 - Polish:** Real-time notifications inbox with drawer & unread counter, executive analytics dashboard (complaint resolution times, queue metrics, chatbot accuracy, KT clearance rate), append-only audit log viewer with role filters and payload inspector, and role-access compliance matrix.
@@ -253,8 +250,6 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 | **Student** | Join virtual queue of an Available faculty member | Receives Token #; cannot join another queue simultaneously | ✅ Pass |
 | **Faculty** | Change status from Available to Busy with cabin room | Broadcasts live; student screen updates in real time | ✅ Pass |
 | **Faculty** | Upload supplementary examination study notes | Saved with status `PENDING`; hidden from students until Admin approves | ✅ Pass |
-| **Staff** | View complaints list in Staff dashboard | Only sees complaints assigned to maintenance staff; alias visible, no real identity | ✅ Pass |
-| **Staff** | Post progress update and resolve work order | Uploads photo proof; updates status to `RESOLVED` | ✅ Pass |
 | **Admin** | View real student identity behind a complaint | Prompted for mandatory audited reason; view logged in `identity_access_log` | ✅ Pass |
 | **Admin** | Ingest KT CSV results & publish timetable | Computes candidates with &ge;1 fail; notifies students | ✅ Pass |
 
@@ -276,7 +271,7 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 - **Fix:** Ensure the authenticated user exists in the `users` collection. In demo mode, use the **Switch Role** menu to seed the user record.
 
 ### 2. Role Redirect Loop on Login
-- **Cause:** Local storage contains an outdated cached user object without a valid `role` property (`STUDENT`, `ADMIN`, `STAFF`, `FACULTY`).
+- **Cause:** Local storage contains an outdated cached user object without a valid `role` property (`STUDENT`, `ADMIN`, `FACULTY`).
 - **Fix:** Click **Logout** in the top navigation bar or run `localStorage.clear()` in the browser developer console, then sign in with `admin@demo.edu` and OTP `123456`.
 
 ### 3. Missing Firestore Composite Index

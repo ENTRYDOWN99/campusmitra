@@ -5,7 +5,6 @@ import { ToastProvider } from './context/ToastContext';
 import { Login } from './pages/Login';
 import { StudentDashboard } from './pages/student/StudentDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { StaffDashboard } from './pages/staff/StaffDashboard';
 import { FacultyDashboard } from './pages/faculty/FacultyDashboard';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { AccessDenied } from './components/common/AccessDenied';
@@ -30,8 +29,6 @@ const RootRedirect: React.FC = () => {
       return <Navigate to="/admin" replace />;
     case 'FACULTY':
       return <Navigate to="/faculty" replace />;
-    case 'STAFF':
-      return <Navigate to="/staff" replace />;
     case 'STUDENT':
       return <Navigate to="/student" replace />;
     default:
@@ -64,16 +61,6 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['ADMIN']}>
                   <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Staff Protected Route */}
-            <Route
-              path="/staff/*"
-              element={
-                <ProtectedRoute allowedRoles={['STAFF']}>
-                  <StaffDashboard />
                 </ProtectedRoute>
               }
             />

@@ -42,7 +42,7 @@ export const AdminComplaintsModerator: React.FC = () => {
   // Assignment Modal State
   const [assignModalComplaint, setAssignModalComplaint] = useState<Complaint | null>(null);
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('');
-  const [assigneeRole, setAssigneeRole] = useState<'STAFF' | 'FACULTY'>('STAFF');
+  const assigneeRole = 'FACULTY';
   const [isAssigning, setIsAssigning] = useState(false);
 
   useEffect(() => {
@@ -131,7 +131,6 @@ export const AdminComplaintsModerator: React.FC = () => {
   const handleOpenAssign = (complaint: Complaint) => {
     setAssignModalComplaint(complaint);
     setSelectedAssigneeId('');
-    setAssigneeRole('STAFF');
   };
 
   // Submit Assignment
@@ -182,7 +181,7 @@ export const AdminComplaintsModerator: React.FC = () => {
     }
   };
 
-  // Eligible assignees (Staff or Faculty)
+  // Eligible assignees (Faculty / HOD)
   const eligibleAssignees = users.filter((u) => u.role === assigneeRole && u.isActive);
 
   // Calculate elapsed time from creation
@@ -453,9 +452,9 @@ export const AdminComplaintsModerator: React.FC = () => {
                     {c.status === 'PUBLISHED' && (
                       <button
                         onClick={() => handleOpenAssign(c)}
-                        className="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 cursor-pointer"
                       >
-                        Assign to Staff / HOD
+                        Assign to Faculty / HOD
                       </button>
                     )}
 
@@ -662,56 +661,18 @@ export const AdminComplaintsModerator: React.FC = () => {
             </div>
 
             <form onSubmit={handleAssignSubmit} className="space-y-4">
-              {/* Role selector */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Target Department / Staff Category
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssigneeRole('STAFF');
-                      setSelectedAssigneeId('');
-                    }}
-                    className={`p-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      assigneeRole === 'STAFF'
-                        ? 'border-amber-600 bg-amber-50 text-amber-900'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    Campus Staff (Maintenance)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssigneeRole('FACULTY');
-                      setSelectedAssigneeId('');
-                    }}
-                    className={`p-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      assigneeRole === 'FACULTY'
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    Faculty / HOD
-                  </button>
-                </div>
-              </div>
-
               {/* Personnel Dropdown */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Select {assigneeRole === 'STAFF' ? 'Staff Member' : 'Faculty / HOD'}{' '}
-                  <span className="text-rose-500">*</span>
+                  Select Faculty / HOD Member <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={selectedAssigneeId}
                   onChange={(e) => setSelectedAssigneeId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   required
                 >
-                  <option value="">-- Choose {assigneeRole} member --</option>
+                  <option value="">-- Choose Faculty / HOD --</option>
                   {eligibleAssignees.map((u) => {
                     // Check conflict
                     const isTargetConflict =

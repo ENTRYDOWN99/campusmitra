@@ -69,15 +69,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           tag: 'text-rose-600',
           focusRing: 'focus:ring-rose-500',
         };
-      case 'STAFF':
-        return {
-          primary: 'bg-amber-600 hover:bg-amber-700 text-white',
-          sidebarActive: 'bg-amber-50 text-amber-700 font-semibold border-r-4 border-amber-600',
-          accentBorder: 'border-amber-200',
-          pill: 'bg-amber-50 text-amber-700',
-          tag: 'text-amber-600',
-          focusRing: 'focus:ring-amber-500',
-        };
       case 'FACULTY':
         return {
           primary: 'bg-emerald-600 hover:bg-emerald-700 text-white',

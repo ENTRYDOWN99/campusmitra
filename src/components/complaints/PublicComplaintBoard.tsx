@@ -382,7 +382,7 @@ export const PublicComplaintBoard: React.FC<Props> = ({ roleTheme = 'blue' }) =>
                             <span className="font-bold text-slate-800">
                               {u.authorRole === 'ADMIN'
                                 ? 'College Administration'
-                                : 'Assigned Campus Operations Staff'}
+                                : 'Assigned Faculty / HOD'}
                             </span>
                             <span className="text-[10px] text-slate-400">
                               {new Date(u.createdAt).toLocaleDateString('en-IN', {

@@ -116,7 +116,7 @@ export const complaintService = {
       };
     }
 
-    if (userRole === 'STAFF' || userRole === 'FACULTY') {
+    if (userRole === 'FACULTY') {
       if (currentStatus === 'ASSIGNED' && newStatus === 'IN_PROGRESS') {
         return { valid: true };
       }
@@ -185,14 +185,14 @@ export const complaintService = {
   },
 
   /**
-   * Assign complaint to Staff or HOD (Admin only)
+   * Assign complaint to Faculty / HOD (Admin only)
    * Enforces: Cannot assign to the person the complaint is about.
    */
   async assignComplaint(
     complaintId: string,
     adminUser: User,
     targetUserId: string,
-    targetRole: 'STAFF' | 'FACULTY',
+    targetRole: 'FACULTY',
     targetUserName: string
   ): Promise<void> {
     const complaint = localStore.getDoc('complaints', complaintId) as Complaint | null;

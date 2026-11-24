@@ -3,7 +3,7 @@
  * Role-based College Campus Web App
  */
 
-export type UserRole = 'STUDENT' | 'ADMIN' | 'STAFF' | 'FACULTY';
+export type UserRole = 'STUDENT' | 'ADMIN' | 'FACULTY';
 
 export interface BaseEntity {
   id: string;
@@ -141,7 +141,7 @@ export interface Complaint extends BaseEntity {
   targetEntityId?: string;
   targetEntityName?: string;
   assignedToUserId?: string;
-  assignedToRole?: 'STAFF' | 'FACULTY';
+  assignedToRole?: 'FACULTY';
   escalatedToPrincipal: boolean;
   escalatedAt?: string;
   thumbsUpCount: number;

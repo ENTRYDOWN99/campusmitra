@@ -254,7 +254,7 @@ export const StudentMyComplaints: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Progress / Resolution Log from Staff & Admin */}
+                    {/* Progress / Resolution Log from Faculty & Admin */}
                     {complaintUpdates.length > 0 && (
                       <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3 text-xs">
                         <p className="font-bold text-slate-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
@@ -266,7 +266,7 @@ export const StudentMyComplaints: React.FC = () => {
                             <div key={u.id} className="space-y-1">
                               <div className="flex items-center gap-2 text-[11px]">
                                 <span className="font-bold text-slate-800">
-                                  {u.authorRole === 'ADMIN' ? 'College Administration' : 'Assigned Staff'}
+                                  {u.authorRole === 'ADMIN' ? 'College Administration' : 'Assigned Faculty / HOD'}
                                 </span>
                                 <span className="text-slate-400">
                                   {new Date(u.createdAt).toLocaleDateString('en-IN', {
@@ -310,7 +310,7 @@ export const StudentMyComplaints: React.FC = () => {
                         <div className="text-xs text-emerald-900 space-y-0.5">
                           <p className="font-bold flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            Work Completed by Campus Staff!
+                            Grievance Marked Resolved!
                           </p>
                           <p className="text-emerald-700">
                             Please inspect the site. Confirm closure if satisfied, or reopen if the problem persists.

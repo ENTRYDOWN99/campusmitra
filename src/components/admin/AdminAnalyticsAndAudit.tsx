@@ -36,7 +36,7 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
   // Checklist state
   const [checklistCompleted, setChecklistCompleted] = useState<Record<string, boolean>>({
     rule_vault_isolation: true,
-    rule_staff_no_vault: true,
+    rule_faculty_no_vault: true,
     rule_role_403: true,
     rule_study_files_gate: true,
     rule_single_queue_entry: true,
@@ -137,16 +137,16 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
       testHint: 'Test by submitting a complaint as Student. Inspect the complaints collection: only anonymous alias Student-XXXX is visible.',
     },
     {
-      key: 'rule_staff_no_vault',
-      title: 'Rule 2: Staff & Faculty Never Access Vault',
-      desc: 'Non-teaching staff and professors can never read the Identity Vault. Only Admin can access it with a legally audited written justification.',
-      testHint: 'Log in as Staff and view assigned complaints: student roll number and real name are hidden by server-side Firestore security rules.',
+      key: 'rule_faculty_no_vault',
+      title: 'Rule 2: Faculty Never Access Vault',
+      desc: 'Professors and HODs can never read the Identity Vault. Only Admin can access it with a legally audited written justification.',
+      testHint: 'Log in as Faculty: student roll number and real name are hidden by server-side Firestore security rules.',
     },
     {
       key: 'rule_role_403',
       title: 'Rule 3: Wrong Role Gets 403 Access Denied',
       desc: 'Navigating to unauthorized routes (e.g. Student accessing /admin) triggers a server-enforced 403 Access Denied screen.',
-      testHint: 'While logged in as Student, attempt navigating directly to the URL /admin or /staff.',
+      testHint: 'While logged in as Student, attempt navigating directly to the URL /admin or /faculty.',
     },
     {
       key: 'rule_study_files_gate',
@@ -424,7 +424,6 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
                 <option value="ALL">All Roles</option>
                 <option value="ADMIN">ADMIN</option>
                 <option value="FACULTY">FACULTY</option>
-                <option value="STAFF">STAFF</option>
                 <option value="STUDENT">STUDENT</option>
               </select>
             </div>

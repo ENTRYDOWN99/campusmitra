@@ -27,10 +27,6 @@ service cloud.firestore {
       return hasRole('FACULTY');
     }
 
-    function isStaff() {
-      return hasRole('STAFF');
-    }
-
     function isStudent() {
       return hasRole('STUDENT');
     }
@@ -123,14 +119,14 @@ service cloud.firestore {
       allow create: if isStudent() && request.resource.data.status == 'SUBMITTED';
       // Transitions controlled by role
       allow update: if isAdmin() || 
-                      (isStaff() && resource.data.assignedToUserId == request.auth.uid) ||
+                      (isFaculty() && resource.data.assignedToUserId == request.auth.uid) ||
                       (isStudent() && resource.data.status in ['RESOLVED', 'CLOSED', 'REOPENED']);
       allow delete: if isSuperAdmin();
     }
 
     // --- Complaint Identity Vault (ADMIN ONLY) ---
     match /complaint_identity_vault/{complaintId} {
-      // STRICT: Only Admin can read identity vault. Faculty, Staff and Students CANNOT read.
+      // STRICT: Only Admin can read identity vault. Faculty and Students CANNOT read.
       allow read: if isAdmin();
       // Students write vault entry upon complaint submission
       allow create: if isStudent() && request.resource.data.realUserId == request.auth.uid;
@@ -140,7 +136,7 @@ service cloud.firestore {
 
     match /complaint_updates/{updateId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && (isAdmin() || isStaff() || isFaculty());
+      allow create: if isAuthenticated() && (isAdmin() || isFaculty());
       allow update, delete: if isAdmin();
     }
 

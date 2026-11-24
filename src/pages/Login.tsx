@@ -56,9 +56,6 @@ export const Login: React.FC = () => {
         case 'FACULTY':
           navigate('/faculty');
           break;
-        case 'STAFF':
-          navigate('/staff');
-          break;
         case 'STUDENT':
           navigate('/student');
           break;
@@ -234,7 +231,7 @@ export const Login: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {DEMO_USERS.map((user) => (
                   <button
                     key={user.id}

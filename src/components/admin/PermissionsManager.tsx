@@ -75,7 +75,7 @@ export const PermissionsManager: React.FC<PermissionsManagerProps> = ({
           Module Permissions & Access Delegation
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Step 6: Grant granular admin module rights to specific faculty, staff, and junior administrators.
+          Step 6: Grant granular admin module rights to specific faculty and junior administrators.
         </p>
       </div>
 
