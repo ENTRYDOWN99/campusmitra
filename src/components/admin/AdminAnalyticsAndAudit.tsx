@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { dbService } from '../../services/dbService';
+import { useAuth } from '../../context/AuthContext';
 import type {
   Complaint,
   AuditLog,
@@ -19,6 +20,7 @@ import type {
 } from '../../types';
 
 export const AdminAnalyticsAndAudit: React.FC = () => {
+  const { currentUser } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<'ANALYTICS' | 'AUDIT_LOGS' | 'CHECKLIST'>('ANALYTICS');
 
   // Firestore Data Streams
@@ -107,8 +109,15 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
     ON_LEAVE: facultyStatuses.filter((f) => f.status === 'ON_LEAVE').length,
   };
 
-  // Filtered Audit Logs
-  const filteredAuditLogs = auditLogs
+  // Filtered Audit Logs - Super Admin sees all logs; regular Admins see only logs for their own actions
+  const isSuper = currentUser?.role === 'SUPER_ADMIN';
+  const roleScopedLogs = isSuper
+    ? auditLogs
+    : auditLogs.filter(
+        (log) => log.actorUserId === currentUser?.id || log.actorEmail === currentUser?.email
+      );
+
+  const filteredAuditLogs = roleScopedLogs
     .filter((log) => {
       if (auditRoleFilter !== 'ALL' && log.actorRole !== auditRoleFilter) return false;
       if (auditSearch.trim()) {
@@ -203,11 +212,10 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveSubTab('ANALYTICS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'ANALYTICS'
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'ANALYTICS'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <BarChart3 className="w-4 h-4" />
             <span>Campus Analytics & KPI Metrics</span>
@@ -215,18 +223,16 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
 
           <button
             onClick={() => setActiveSubTab('AUDIT_LOGS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'AUDIT_LOGS'
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'AUDIT_LOGS'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <History className="w-4 h-4" />
             <span>Append-Only Audit Log Viewer</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                activeSubTab === 'AUDIT_LOGS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}
+              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeSubTab === 'AUDIT_LOGS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                }`}
             >
               {auditLogs.length}
             </span>
@@ -234,11 +240,10 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
 
           <button
             onClick={() => setActiveSubTab('CHECKLIST')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'CHECKLIST'
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'CHECKLIST'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
-            }`}
+              }`}
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Role-Access Security Checklist</span>
@@ -541,9 +546,8 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
               return (
                 <div
                   key={rule.key}
-                  className={`p-4 rounded-2xl border text-xs space-y-2 transition-all ${
-                    isChecked ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'
-                  }`}
+                  className={`p-4 rounded-2xl border text-xs space-y-2 transition-all ${isChecked ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-0.5">

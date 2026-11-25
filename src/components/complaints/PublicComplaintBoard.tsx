@@ -380,7 +380,7 @@ export const PublicComplaintBoard: React.FC<Props> = ({ roleTheme = 'blue' }) =>
                         <div key={u.id} className="text-xs space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-800">
-                              {u.authorRole === 'ADMIN'
+                              {u.authorRole === 'ADMIN' || u.authorRole === 'SUPER_ADMIN'
                                 ? 'College Administration'
                                 : 'Assigned Faculty / HOD'}
                             </span>

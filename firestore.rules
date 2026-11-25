@@ -15,12 +15,16 @@ service cloud.firestore {
       return isAuthenticated() && getUserData().role == role;
     }
 
-    function isAdmin() {
+    function isSuperAdmin() {
+      return hasRole('SUPER_ADMIN');
+    }
+
+    function isAdminOnly() {
       return hasRole('ADMIN');
     }
 
-    function isSuperAdmin() {
-      return isAdmin() && getUserData().isSuperAdmin == true;
+    function isAdmin() {
+      return isSuperAdmin() || isAdminOnly();
     }
 
     function isFaculty() {
@@ -35,45 +39,74 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function hasModulePermission(moduleKey) {
+      return isSuperAdmin() || (
+        isAdminOnly() && 
+        getUserData().modulePermissions != null && 
+        getUserData().modulePermissions[moduleKey] == true
+      );
+    }
+
     // --- Users Collection ---
     match /users/{userId} {
       allow read: if isAuthenticated();
-      // Only Admin can create users or change roles
-      allow create: if isAdmin();
-      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
+      // SUPER_ADMIN can create any user; ADMIN can only create STUDENT and FACULTY
+      allow create: if isSuperAdmin() || 
+                      (isAdminOnly() && request.resource.data.role in ['STUDENT', 'FACULTY']);
+      // SUPER_ADMIN may update any user/role.
+      // ADMIN may only update when target existing role and new role are STUDENT or FACULTY, and not on own user doc.
+      // Individual users can update their own profile without changing their role.
+      allow update: if isSuperAdmin() || 
+                      (isAdminOnly() && 
+                       !isOwner(userId) && 
+                       resource.data.role in ['STUDENT', 'FACULTY'] && 
+                       request.resource.data.role in ['STUDENT', 'FACULTY']) ||
+                      (isOwner(userId) && request.resource.data.role == resource.data.role);
+      // Only SUPER_ADMIN can delete users
       allow delete: if isSuperAdmin();
     }
 
-    // --- Admin Setup Collections ---
+    // --- System Settings Collection ---
+    match /system_settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    // --- Admin Setup Collections (Faculty Finder module) ---
     match /departments/{deptId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('facultyFinder');
     }
 
     match /rooms/{roomId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('facultyFinder');
     }
 
     match /subjects/{subjectId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('facultyFinder');
+    }
+
+    match /academic_years/{yearId} {
+      allow read: if isAuthenticated();
+      allow write: if hasModulePermission('facultyFinder');
     }
 
     match /faculty_profiles/{facultyId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('facultyFinder');
     }
 
     match /user_permissions/{userId} {
       allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
-      allow write: if isAdmin();
+      allow write: if isSuperAdmin();
     }
 
     // --- Faculty Status ---
     match /faculty_status/{facultyId} {
       allow read: if isAuthenticated();
-      allow write: if (isFaculty() && request.auth.uid == facultyId) || isAdmin();
+      allow write: if (isFaculty() && request.auth.uid == facultyId) || hasModulePermission('facultyFinder');
     }
 
     // --- Virtual Queue ---
@@ -84,8 +117,8 @@ service cloud.firestore {
       // Faculty can update status (call next, mark complete, skip); student can cancel own waiting ticket
       allow update: if (isFaculty() && request.auth.uid == facultyId) || 
                       (isStudent() && resource.data.studentId == request.auth.uid && request.resource.data.status == 'CANCELLED') ||
-                      isAdmin();
-      allow delete: if isAdmin();
+                      hasModulePermission('facultyFinder');
+      allow delete: if hasModulePermission('facultyFinder');
     }
 
     // --- Appointments ---
@@ -93,20 +126,20 @@ service cloud.firestore {
       allow read: if isAuthenticated() && (
         resource.data.studentId == request.auth.uid || 
         resource.data.facultyId == request.auth.uid || 
-        isAdmin()
+        hasModulePermission('facultyFinder')
       );
       // Student can request appointment
       allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
       // Faculty can accept/reject/reschedule/complete; student can cancel
       allow update: if (isFaculty() && resource.data.facultyId == request.auth.uid) ||
                       (isStudent() && resource.data.studentId == request.auth.uid) ||
-                      isAdmin();
-      allow delete: if isAdmin();
+                      hasModulePermission('facultyFinder');
+      allow delete: if hasModulePermission('facultyFinder');
     }
 
     // --- Feedback ---
     match /feedback/{feedbackId} {
-      allow read: if isAdmin() || (isFaculty() && resource.data.facultyId == request.auth.uid);
+      allow read: if hasModulePermission('facultyFinder') || (isFaculty() && resource.data.facultyId == request.auth.uid);
       allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
       allow update, delete: if false;
     }
@@ -117,16 +150,16 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       // Students can submit complaints
       allow create: if isStudent() && request.resource.data.status == 'SUBMITTED';
-      // Transitions controlled by role
-      allow update: if isAdmin() || 
+      // Transitions controlled by role and permissions
+      allow update: if hasModulePermission('complaints') || 
                       (isFaculty() && resource.data.assignedToUserId == request.auth.uid) ||
                       (isStudent() && resource.data.status in ['RESOLVED', 'CLOSED', 'REOPENED']);
       allow delete: if isSuperAdmin();
     }
 
-    // --- Complaint Identity Vault (ADMIN ONLY) ---
+    // --- Complaint Identity Vault (ADMIN & SUPER_ADMIN ONLY) ---
     match /complaint_identity_vault/{complaintId} {
-      // STRICT: Only Admin can read identity vault. Faculty and Students CANNOT read.
+      // STRICT: Only Admin and Super Admin can read identity vault. Faculty and Students CANNOT read.
       allow read: if isAdmin();
       // Students write vault entry upon complaint submission
       allow create: if isStudent() && request.resource.data.realUserId == request.auth.uid;
@@ -136,8 +169,8 @@ service cloud.firestore {
 
     match /complaint_updates/{updateId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && (isAdmin() || isFaculty());
-      allow update, delete: if isAdmin();
+      allow create: if isAuthenticated() && (hasModulePermission('complaints') || isFaculty());
+      allow update, delete: if hasModulePermission('complaints');
     }
 
     match /complaint_reactions/{reactionId} {
@@ -147,7 +180,8 @@ service cloud.firestore {
 
     // --- Identity Access Log (Append-Only) ---
     match /identity_access_log/{logId} {
-      allow read: if isAdmin();
+      // Read: SUPER_ADMIN all logs, ADMIN only their own
+      allow read: if isSuperAdmin() || (isAdminOnly() && resource.data.accessedByUserId == request.auth.uid);
       allow create: if isAdmin() && request.resource.data.accessedByUserId == request.auth.uid;
       allow update, delete: if false; // Append-only
     }
@@ -155,16 +189,16 @@ service cloud.firestore {
     // --- Rulebooks & Sections ---
     match /rulebooks/{rulebookId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('rulebook');
     }
 
     match /rulebook_sections/{sectionId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('rulebook');
     }
 
     match /chat_logs/{logId} {
-      allow read: if isAdmin();
+      allow read: if hasModulePermission('analytics');
       allow create: if isAuthenticated();
       allow update, delete: if false;
     }
@@ -172,32 +206,44 @@ service cloud.firestore {
     // --- KT Module ---
     match /kt_results/{resultId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('kt');
     }
 
     match /kt_students/{studentKtId} {
       // Student can ONLY read own KT data. Admin and Faculty can read all.
-      allow read: if isAdmin() || isFaculty() || (isStudent() && resource.data.studentId == request.auth.uid);
-      allow write: if isAdmin();
+      allow read: if hasModulePermission('kt') || isFaculty() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if hasModulePermission('kt');
     }
 
     match /kt_study_files/{fileId} {
       // Study files visible to students ONLY if approvalStatus is APPROVED
-      allow read: if isAdmin() || isFaculty() || (isStudent() && resource.data.approvalStatus == 'APPROVED');
+      allow read: if hasModulePermission('kt') || isFaculty() || (isStudent() && resource.data.approvalStatus == 'APPROVED');
       // Faculty can upload with PENDING status
       allow create: if isFaculty() && request.resource.data.approvalStatus == 'PENDING';
       // Admin approves or updates
-      allow update, delete: if isAdmin();
+      allow update, delete: if hasModulePermission('kt');
+    }
+
+    // --- Department Notes Library ---
+    match /department_notes/{noteId} {
+      // Students: read only where approvalStatus == 'APPROVED'. No write.
+      allow read: if hasModulePermission('notesLibrary') || isFaculty() || (isStudent() && resource.data.approvalStatus == 'APPROVED');
+      // Faculty: create with approvalStatus == 'PENDING' only
+      allow create: if hasModulePermission('notesLibrary') || (isFaculty() && request.resource.data.approvalStatus == 'PENDING' && request.resource.data.uploadedBy == request.auth.uid);
+      // Faculty: update only their own PENDING notes (cannot self-approve)
+      allow update: if hasModulePermission('notesLibrary') || (isFaculty() && resource.data.uploadedBy == request.auth.uid && resource.data.approvalStatus == 'PENDING');
+      // Faculty: delete only their own PENDING notes. Admin: full write.
+      allow delete: if hasModulePermission('notesLibrary') || (isFaculty() && resource.data.uploadedBy == request.auth.uid && resource.data.approvalStatus == 'PENDING');
     }
 
     match /kt_timetable/{timetableId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasModulePermission('kt');
     }
 
     match /kt_status_history/{historyId} {
-      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
-      allow create: if isAdmin();
+      allow read: if hasModulePermission('kt') || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create: if hasModulePermission('kt');
       allow update, delete: if false;
     }
 
@@ -211,7 +257,8 @@ service cloud.firestore {
 
     // --- Audit Logs (Append-Only) ---
     match /audit_logs/{logId} {
-      allow read: if isAdmin();
+      // Read: SUPER_ADMIN all logs, ADMIN only their own
+      allow read: if isSuperAdmin() || (isAdminOnly() && resource.data.actorUserId == request.auth.uid);
       allow create: if isAuthenticated();
       allow update, delete: if false; // Append-only
     }

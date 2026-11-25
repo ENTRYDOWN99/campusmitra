@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Users, Plus, Trash2, Edit2, Check, X, Mail } from 'lucide-react';
+import { Users, Plus, Trash2, Edit2, Check, X, Mail, Lock } from 'lucide-react';
 import type { User, UserRole, Department } from '../../types';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { RoleBadge } from '../common/RoleBadge';
 
 interface UserManagerProps {
@@ -17,7 +18,9 @@ export const UserManager: React.FC<UserManagerProps> = ({
   onSave,
   onDelete,
 }) => {
+  const { currentUser } = useAuth();
   const { addToast } = useToast();
+  const isSuperAdminUser = currentUser?.role === 'SUPER_ADMIN';
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [filterRole, setFilterRole] = useState<string>('ALL');
@@ -213,7 +216,12 @@ export const UserManager: React.FC<UserManagerProps> = ({
               >
                 <option value="STUDENT">STUDENT (Blue)</option>
                 <option value="FACULTY">FACULTY (Green)</option>
-                <option value="ADMIN">ADMIN (Pink/Red)</option>
+                {isSuperAdminUser && (
+                  <>
+                    <option value="ADMIN">ADMIN (Pink/Red)</option>
+                    <option value="SUPER_ADMIN">SUPER_ADMIN (Violet)</option>
+                  </>
+                )}
               </select>
             </div>
           </div>
@@ -377,22 +385,29 @@ export const UserManager: React.FC<UserManagerProps> = ({
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => startEdit(user)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-                          title="Edit User"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(user.id, user.fullName)}
-                          className="p-1.5 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-50"
-                          title="Delete User"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {(!isSuperAdminUser && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' || user.id === currentUser?.id)) ? (
+                        <div className="inline-flex items-center gap-1 text-[10px] text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-200" title="Protected Account - Super Admin Authority Only">
+                          <Lock className="w-3 h-3 text-slate-400" />
+                          <span>Protected</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => startEdit(user)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                            title="Edit User"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(user.id, user.fullName)}
+                            className="p-1.5 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-50"
+                            title="Delete User"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

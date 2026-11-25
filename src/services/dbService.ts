@@ -33,6 +33,9 @@ import {
   DEMO_KT_STATUS_HISTORY,
   DEMO_NOTIFICATIONS,
   DEMO_AUDIT_LOGS,
+  DEMO_ACADEMIC_YEARS,
+  DEMO_DEPARTMENT_NOTES,
+  DEFAULT_SYSTEM_SETTINGS,
 } from '../firebase/seed';
 import type { User } from '../types';
 
@@ -72,6 +75,9 @@ export class LocalStore {
       'kt_status_history',
       'notifications',
       'audit_logs',
+      'academic_years',
+      'department_notes',
+      'system_settings',
     ];
 
     collections.forEach((col) => {
@@ -91,6 +97,17 @@ export class LocalStore {
     if (Object.keys(this.data['users'] || {}).length === 0) {
       this.seedDefaults();
     } else {
+      // Ensure super admin and updated admin exist in existing storage
+      if (!this.data['users']['user_super_admin_01']) {
+        const superAdmin = DEMO_USERS.find((u) => u.role === 'SUPER_ADMIN');
+        if (superAdmin) this.data['users'][superAdmin.id] = superAdmin;
+      }
+      if (this.data['users']['user_admin_01'] && this.data['users']['user_admin_01'].fullName.includes('Dean')) {
+        const regularAdmin = DEMO_USERS.find((u) => u.id === 'user_admin_01');
+        if (regularAdmin) this.data['users']['user_admin_01'] = regularAdmin;
+      }
+      this.persist('users');
+
       if (Object.keys(this.data['complaints'] || {}).length === 0) {
         this.seedComplaints();
       }
@@ -103,7 +120,25 @@ export class LocalStore {
       if (Object.keys(this.data['notifications'] || {}).length === 0) {
         this.seedPolishData();
       }
+      if (Object.keys(this.data['academic_years'] || {}).length === 0) {
+        this.seedDepartmentNotes();
+      }
+      if (Object.keys(this.data['system_settings'] || {}).length === 0) {
+        this.data['system_settings'][DEFAULT_SYSTEM_SETTINGS.id] = DEFAULT_SYSTEM_SETTINGS;
+        this.persist('system_settings');
+      }
     }
+  }
+
+  public seedDepartmentNotes() {
+    DEMO_ACADEMIC_YEARS.forEach((ay) => {
+      this.data['academic_years'][ay.id] = ay;
+    });
+    DEMO_DEPARTMENT_NOTES.forEach((dn) => {
+      this.data['department_notes'][dn.id] = dn;
+    });
+    this.persist('academic_years');
+    this.persist('department_notes');
   }
 
   public seedPolishData() {
@@ -188,6 +223,7 @@ export class LocalStore {
     });
     this.data['faculty_status'][DEMO_FACULTY_STATUS.id] = DEMO_FACULTY_STATUS;
     this.data['user_permissions'][DEMO_PERMISSIONS.id] = DEMO_PERMISSIONS;
+    this.data['system_settings'][DEFAULT_SYSTEM_SETTINGS.id] = DEFAULT_SYSTEM_SETTINGS;
 
     this.persist('users');
     this.persist('departments');
@@ -196,11 +232,13 @@ export class LocalStore {
     this.persist('faculty_profiles');
     this.persist('faculty_status');
     this.persist('user_permissions');
+    this.persist('system_settings');
 
     this.seedComplaints();
     this.seedRulebooks();
     this.seedKT();
     this.seedPolishData();
+    this.seedDepartmentNotes();
   }
 
   private persist(col: string) {

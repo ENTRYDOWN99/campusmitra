@@ -6,6 +6,7 @@ import { Login } from './pages/Login';
 import { StudentDashboard } from './pages/student/StudentDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { FacultyDashboard } from './pages/faculty/FacultyDashboard';
+import { SuperAdminDashboard } from './pages/superadmin/SuperAdminDashboard';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { AccessDenied } from './components/common/AccessDenied';
 
@@ -25,6 +26,8 @@ const RootRedirect: React.FC = () => {
   }
 
   switch (role) {
+    case 'SUPER_ADMIN':
+      return <Navigate to="/super-admin" replace />;
     case 'ADMIN':
       return <Navigate to="/admin" replace />;
     case 'FACULTY':
@@ -55,11 +58,21 @@ export const App: React.FC = () => {
               }
             />
 
-            {/* Admin Protected Route */}
+            {/* Super Admin Protected Route */}
+            <Route
+              path="/super-admin/*"
+              element={
+                <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                  <SuperAdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Protected Route (Allows both ADMIN and SUPER_ADMIN) */}
             <Route
               path="/admin/*"
               element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']}>
                   <AdminDashboard />
                 </ProtectedRoute>
               }

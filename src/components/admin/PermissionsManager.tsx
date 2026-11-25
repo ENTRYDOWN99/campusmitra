@@ -28,7 +28,7 @@ export const PermissionsManager: React.FC<PermissionsManagerProps> = ({
     if (existing) return existing.modules;
 
     // Defaults based on role
-    const isAdmin = user?.role === 'ADMIN';
+    const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
     return {
       rulebookAdmin: isAdmin,
       complaintsAdmin: isAdmin,

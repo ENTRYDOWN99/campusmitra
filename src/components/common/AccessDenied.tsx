@@ -14,6 +14,8 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({ requiredRole }) => {
 
   const getDashboardRoute = () => {
     switch (role) {
+      case 'SUPER_ADMIN':
+        return '/super-admin';
       case 'ADMIN':
         return '/admin';
       case 'FACULTY':

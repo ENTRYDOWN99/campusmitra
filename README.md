@@ -39,9 +39,12 @@
 - **Path 2: Consultation Appointments (Busy Faculty):** Students request specific time slots with purpose descriptions. Slot collision detection prevents double-booking. Faculty can accept, reject, reschedule, or hold meetings.
 - **Consultation Feedback:** Students submit star ratings and feedback upon completion.
 
-### 4. KT (Allowed To Keep Term) Supplementary Exam Module
+### 4. KT (Allowed To Keep Term) Supplementary Exam Module & Department Notes Library
 - **Admin Ingestion & Pipeline Control:** Admins upload exam result CSVs, preview flagged KT candidates, verify batches, and publish lists to students.
-- **Faculty Study Material Repository:** Faculty members upload subject notes and previous year question papers. Uploads remain `PENDING` until approved by Admin.
+- **Department Notes Library (3-Level Hierarchy):** Structured academic resource center organized strictly by `Academic Year` &rarr; `Subject` &rarr; `Exam Year` (e.g., `FY.BSC.IT` &rarr; `Data Structures` &rarr; `2025`). Admin can add or customize academic levels (e.g., `FY.BCOM`, `FY.BMS`).
+- **Student Library View:** Cascading dropdowns (Academic Year &rarr; Subject &rarr; Exam Year), title/topic search, breadcrumb path tracking (`FY.BSC.IT / Data Structures / 2025`), empty states, and one-click PDF downloads of approved notes.
+- **Faculty Material Upload:** Faculty members upload remedial KT notes and department study materials. Uploads remain `PENDING` until approved by Admin; faculty can track status badges and delete own pending files.
+- **Admin Resource Moderation & Academic Setup:** Full moderation desk to approve, reject (with reasons), edit note metadata (Academic Year, Subject, Exam Year), or delete notes. Admin interface to add, rename, or deactivate Academic Years and Subjects.
 - **Supplementary Exam Timetable:** Admins schedule and publish re-examination timetables with room allocations and dates.
 - **Strict Student Data Isolation:** Students can only query and view their own personal KT status and cleared history; other student records are strictly blocked.
 
@@ -51,9 +54,10 @@
 
 | Role | Color Theme | Dashboard Capabilities |
 |---|---|---|
-| **STUDENT** | **Blue** (`bg-blue-600`) | Query Rulebook Chatbot; submit anonymous complaints; track own complaint status & reopen; view Faculty Finder status; join live virtual queue (1 token); book consultation appointments; view personal KT results & timetable; download approved study materials. |
-| **ADMIN** (incl. Super Admin) | **Pink / Red** (`bg-rose-600`) | Setup Wizard (departments, rooms, subjects, faculty profiles, accounts, module permissions); review & moderate complaints; audited access to student identity vault; assign complaints to faculty/HOD; publish & rollback rulebooks; verify and publish KT results; approve study files; publish re-exam timetable; view executive analytics & audit logs. |
+| **SUPER_ADMIN** | **Violet** (`bg-violet-600`) | Root authority sitting above Admin. Manage Admin accounts (create, edit, deactivate, reactivate); assign and change all roles (STUDENT, FACULTY, ADMIN, SUPER_ADMIN); assign granular module permissions to Admins; full platform audit trail; view identity vault access logs with mandatory reasons; edit platform system settings (college name, SLA hours, escalation contacts, demo mode); executive platform-wide analytics and per-Admin activity summary; access all `/admin` routes. |
+| **ADMIN** | **Pink / Red** (`bg-rose-600`) | Delegated module administration (Complaints & Identity Vault, Rulebooks, KT Management & Notes Library, Faculty Finder Setup, Analytics & Audit) as permitted by Super Admin; switch user roles between STUDENT and FACULTY only; view own action audit logs; assign complaints to faculty/HOD; approve study files; publish re-exam timetables. |
 | **FACULTY** (incl. HOD) | **Green** (`bg-emerald-600`) | Broadcast live cabin status (location + return time); manage virtual queue (call next, mark complete, skip no-show); manage appointments (accept, reject, reschedule); view KT batch statistics; upload study notes & question papers; review assigned department complaints; view public complaint board (alias only); query chatbot. |
+| **STUDENT** | **Blue** (`bg-blue-600`) | Query Rulebook Chatbot; submit anonymous complaints; track own complaint status & reopen; view Faculty Finder status; join live virtual queue (1 token); book consultation appointments; view personal KT results & timetable; download approved study materials. |
 
 ---
 
@@ -74,9 +78,10 @@ capmus sloution/
 ├── public/                 # Static assets, SVG icons, and PWA manifest.json
 ├── src/
 │   ├── components/         # Modular React UI components
-│   │   ├── admin/          # Admin setup wizard, rulebook editor, KT manager, analytics & audit
+│   │   ├── admin/          # Admin setup wizard, role manager, rulebook editor, KT manager, analytics & audit
+│   │   ├── superadmin/     # Super Admin management, roles & permissions, settings, audit oversight, analytics
 │   │   ├── chatbot/        # Rulebook chatbot UI, citation previews, and conversation logs
-│   │   ├── common/         # Role badges, protected route gates, setup banners, toast, notifications
+│   │   ├── common/         # Role badges, protected route gates, confirm modal, setup banners, toast
 │   │   ├── complaints/     # Complaint forms, public board, and moderation
 │   │   ├── faculty/        # Status broadcaster, queue manager, appointments, and KT uploads
 │   │   ├── layout/         # Responsive app layout, desktop sidebar, and mobile navigation
@@ -84,9 +89,10 @@ capmus sloution/
 │   ├── context/            # React context providers (AuthContext, ToastContext)
 │   ├── firebase/           # Firebase initialization, seed data, and demo user constants
 │   ├── hooks/              # Custom hooks (e.g. useCollegeSetup)
-│   ├── pages/              # Top-level page routes for Auth, Student, Admin, and Faculty
+│   ├── pages/              # Top-level page routes for Auth, Student, Admin, Super Admin, and Faculty
 │   ├── services/           # DB service (with local reactive fallback), Gemini service, complaint & KT services
 │   ├── types/              # Comprehensive TypeScript interfaces for all Firestore data entities
+│   ├── utils/              # Authentication and authorization utility helpers (isAdminOrAbove, isSuperAdmin)
 │   ├── App.tsx             # Main routing configuration with role-based Route Guards
 │   └── main.tsx            # Application entrypoint
 ├── firestore.rules         # Server-enforced Firestore security rules
@@ -176,7 +182,8 @@ The application includes pre-configured demo personas. When `DEMO_MODE = true`, 
 
 | Role | Email Address | Password / OTP | Description |
 |---|---|---|---|
-| **ADMIN** | `admin@demo.edu` *(or admin@campusmitra.edu)* | `123456` | Dr. Rajesh Sharma (Dean / Super Admin) |
+| **SUPER_ADMIN** | `superadmin@demo.edu` *(or superadmin@campusmitra.edu)* | `123456` | Dr. Rajesh Sharma (Dean / Super Admin) |
+| **ADMIN** | `admin@demo.edu` *(or admin@campusmitra.edu)* | `123456` | Prof. Meera Iyer (Administrative Officer) |
 | **FACULTY** | `faculty@demo.edu` *(or faculty@campusmitra.edu)* | `123456` | Prof. Sneha Deshmukh (Head of CS Department) |
 | **STUDENT** | `student@demo.edu` *(or student@campusmitra.edu)* | `123456` | Aarav Verma (Roll No: CS-2023-042) |
 
@@ -207,10 +214,13 @@ The application includes pre-configured demo personas. When `DEMO_MODE = true`, 
 | `kt_results` | Master supplementary exam batches uploaded via CSV by administrators. |
 | `kt_students` | Per-student KT status records (read-only for students, restricted to own user ID). |
 | `kt_study_files` | Faculty notes and papers requiring Admin approval prior to student visibility. |
+| `academic_years` | Admin-configurable department study levels (e.g. FY.BSC.IT, SY.BSC.IT, TY.BSC.IT, FY.BCOM). |
+| `department_notes` | 3-level hierarchical notes repository (`Academic Year` &rarr; `Subject` &rarr; `Exam Year`) with approval status. |
 | `kt_timetable` | Supplementary examination date sheets, room seatings, and time slots. |
 | `kt_status_history` | Audit trail of student grade and clearance progression over multiple attempts. |
 | `notifications` | Targeted user alerts for queue calls, complaint updates, and timetable releases. |
 | `audit_logs` | Append-only system-wide audit records tracking administrative and moderation actions. |
+| `system_settings` | Platform-wide configuration (college name, SLA hours, escalation contact, demo mode) read by all users, writeable by Super Admin only. |
 
 ---
 
@@ -218,13 +228,32 @@ The application includes pre-configured demo personas. When `DEMO_MODE = true`, 
 
 CampusMitra's security is enforced on the server side via [firestore.rules](file:///firestore.rules). Frontend routing guards provide UX convenience, while security rules guarantee data integrity:
 
-- **Role Verification:** Requests extract `get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role` to verify authorization.
-- **Admin Full Access:** Admins have read/write access to structural configuration (`departments`, `rooms`, `subjects`, `faculty_profiles`, `users`, `rulebooks`, `kt_results`).
-- **Identity Vault Isolation:** `complaint_identity_vault` allows `read` **only** to users with `role == 'ADMIN'`. Students and Faculty are rejected (HTTP 403). Writes are permitted only during initial student creation.
-- **Complaint Reads:** Public complaint board documents in `complaints` contain no sensitive IDs and can be read by all authenticated users.
-- **Student KT Isolation:** In `kt_students`, students can only read records where `resource.data.studentId == request.auth.uid`. Querying other students' grades is rejected.
-- **Study Files Moderation:** Students can only read `kt_study_files` where `resource.data.approvalStatus == 'APPROVED'`. Faculty can create records with status `'PENDING'`.
-- **Append-Only Logs:** Collections `identity_access_log` and `audit_logs` allow create operations but strictly disallow update or delete operations to prevent tampering.
+- **Helper Functions:**
+  - `isAuthenticated()`: Validates Firebase auth token presence.
+  - `getUserData()`: Retrieves the user's document from `/users/$(request.auth.uid)`.
+  - `isSuperAdmin()`: Checks if `role == 'SUPER_ADMIN'`.
+  - `isAdminOnly()`: Checks if `role == 'ADMIN'`.
+  - `isAdmin()`: Returns true for either `SUPER_ADMIN` or `ADMIN`.
+  - `hasModulePermission(moduleKey)`: Grants access if `isSuperAdmin()` or if `isAdminOnly()` has `modulePermissions[moduleKey] == true`.
+- **Users Collection & Anti-Escalation:**
+  - `SUPER_ADMIN` may write any role field and create, edit, or deactivate any user account.
+  - `ADMIN` may create users with `role in ['STUDENT', 'FACULTY']` only.
+  - `ADMIN` may change the `role` field only when both the existing role and the new role are `STUDENT` or `FACULTY`, and never on their own user document (`!isOwner(userId)`). Admins cannot create, edit, promote to, or demote an `ADMIN` or `SUPER_ADMIN`.
+  - Regular users can update their profile fields but cannot change their own role.
+  - Only `SUPER_ADMIN` can delete users.
+- **Module Permissions Enforcement:**
+  - `modulePermissions` on Admin accounts is verified for matching collections:
+    - Faculty Finder Setup: `departments`, `rooms`, `subjects`, `academic_years`, `faculty_profiles` (`hasModulePermission('facultyFinder')`).
+    - Complaints Moderation: `complaints`, `complaint_updates` (`hasModulePermission('complaints')`).
+    - Rulebooks: `rulebooks`, `rulebook_sections` (`hasModulePermission('rulebook')`).
+    - Supplementary Exams: `kt_results`, `kt_students`, `kt_study_files`, `kt_timetable` (`hasModulePermission('kt')`).
+    - Department Notes Library: `department_notes` (`hasModulePermission('notesLibrary')`).
+    - Analytics: `chat_logs` (`hasModulePermission('analytics')`).
+- **Identity Vault Isolation:** `complaint_identity_vault` allows `read` **only** to users with `role in ['ADMIN', 'SUPER_ADMIN']`. Students and Faculty are strictly rejected (HTTP 403). Writes are permitted only during initial student creation.
+- **Identity Access Logs & Audit Logs:**
+  - Append-only: `create` allowed; `update` and `delete` strictly blocked (`if false`).
+  - Read access: `SUPER_ADMIN` can view all logs; `ADMIN` can read only logs for their own actions (`resource.data.actorUserId == request.auth.uid` or `resource.data.accessedByUserId == request.auth.uid`).
+- **System Settings:** Collection `system_settings` allows `read` for all authenticated users and `write` for `SUPER_ADMIN` only.
 
 ---
 
@@ -252,6 +281,10 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 | **Faculty** | Upload supplementary examination study notes | Saved with status `PENDING`; hidden from students until Admin approves | ✅ Pass |
 | **Admin** | View real student identity behind a complaint | Prompted for mandatory audited reason; view logged in `identity_access_log` | ✅ Pass |
 | **Admin** | Ingest KT CSV results & publish timetable | Computes candidates with &ge;1 fail; notifies students | ✅ Pass |
+| **SUPER_ADMIN** | Promotes a user to ADMIN | Allowed; user role elevated to ADMIN and logged in audit_logs | ✅ Pass |
+| **Admin** | Changes a Student to Faculty | Allowed; role updated to FACULTY and logged in audit_logs | ✅ Pass |
+| **Admin** | Tries to promote someone to ADMIN or SUPER_ADMIN | Blocked by UI (options hidden/disabled) and server-side rules | ✅ Pass |
+| **Admin** | Tries to change their own role | Blocked by UI and server-side rule: `!isOwner(userId)` | ✅ Pass |
 
 ---
 
@@ -271,8 +304,8 @@ CampusMitra's security is enforced on the server side via [firestore.rules](file
 - **Fix:** Ensure the authenticated user exists in the `users` collection. In demo mode, use the **Switch Role** menu to seed the user record.
 
 ### 2. Role Redirect Loop on Login
-- **Cause:** Local storage contains an outdated cached user object without a valid `role` property (`STUDENT`, `ADMIN`, `FACULTY`).
-- **Fix:** Click **Logout** in the top navigation bar or run `localStorage.clear()` in the browser developer console, then sign in with `admin@demo.edu` and OTP `123456`.
+- **Cause:** Local storage contains an outdated cached user object without a valid `role` property (`STUDENT`, `ADMIN`, `FACULTY`, `SUPER_ADMIN`).
+- **Fix:** Click **Logout** in the top navigation bar or run `localStorage.clear()` in the browser developer console, then sign in with `superadmin@demo.edu` (or `admin@demo.edu`) and OTP `123456`.
 
 ### 3. Missing Firestore Composite Index
 - **Cause:** Complex queries with multiple `where` clauses and `orderBy` require composite indexes.

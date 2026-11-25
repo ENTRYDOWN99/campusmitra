@@ -95,7 +95,7 @@ export const complaintService = {
     newStatus: ComplaintStatus,
     userRole: string
   ): { valid: boolean; reason?: string } {
-    if (userRole === 'ADMIN') {
+    if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') {
       const adminAllowed: Record<ComplaintStatus, ComplaintStatus[]> = {
         SUBMITTED: ['UNDER_REVIEW', 'REJECTED_SPAM', 'PUBLISHED'],
         UNDER_REVIEW: ['PUBLISHED', 'REJECTED_SPAM', 'ASSIGNED'],
@@ -265,7 +265,7 @@ export const complaintService = {
     complaintId: string,
     mandatoryReason: string
   ): Promise<ComplaintIdentityVault> {
-    if (adminUser.role !== 'ADMIN') {
+    if (adminUser.role !== 'ADMIN' && adminUser.role !== 'SUPER_ADMIN') {
       throw new Error('Access Denied: Only administrators can query the Identity Vault.');
     }
 

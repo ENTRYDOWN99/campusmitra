@@ -266,7 +266,7 @@ export const StudentMyComplaints: React.FC = () => {
                             <div key={u.id} className="space-y-1">
                               <div className="flex items-center gap-2 text-[11px]">
                                 <span className="font-bold text-slate-800">
-                                  {u.authorRole === 'ADMIN' ? 'College Administration' : 'Assigned Faculty / HOD'}
+                                  {u.authorRole === 'ADMIN' || u.authorRole === 'SUPER_ADMIN' ? 'College Administration' : 'Assigned Faculty / HOD'}
                                 </span>
                                 <span className="text-slate-400">
                                   {new Date(u.createdAt).toLocaleDateString('en-IN', {

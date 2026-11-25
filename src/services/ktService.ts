@@ -7,6 +7,9 @@ import type {
   KTTimetable,
   KTStatusHistory,
   User,
+  DepartmentNote,
+  AcademicYear,
+  Subject,
 } from '../types';
 import { dbService, localStore } from './dbService';
 
@@ -301,5 +304,197 @@ export const ktService = {
       timestamp: new Date().toISOString(),
     };
     await dbService.setDocument('kt_status_history', historyId, historyDoc);
+  },
+
+  /**
+   * Faculty uploads department notes (saved with approvalStatus = 'PENDING')
+   */
+  async uploadDepartmentNote(
+    facultyUser: User,
+    data: {
+      academicYearId: string;
+      academicYearName: string;
+      subjectId: string;
+      subjectName: string;
+      examYear: number;
+      title: string;
+      description?: string;
+      fileUrl: string;
+      fileType?: string;
+    }
+  ): Promise<DepartmentNote> {
+    const noteId = `depnote_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const now = new Date().toISOString();
+
+    const noteDoc: DepartmentNote = {
+      id: noteId,
+      academicYearId: data.academicYearId,
+      academicYearName: data.academicYearName,
+      subjectId: data.subjectId,
+      subjectName: data.subjectName,
+      examYear: data.examYear,
+      title: data.title,
+      description: data.description || '',
+      fileUrl: data.fileUrl,
+      fileType: data.fileType || 'PDF',
+      uploadedBy: facultyUser.id,
+      uploadedByName: facultyUser.fullName,
+      approvalStatus: 'PENDING',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await dbService.setDocument('department_notes', noteId, noteDoc);
+
+    await dbService.logAudit(facultyUser, 'UPLOAD_DEPARTMENT_NOTE', 'department_notes', noteId, {
+      academicYear: data.academicYearName,
+      subjectName: data.subjectName,
+      examYear: data.examYear,
+      title: data.title,
+    });
+
+    return noteDoc;
+  },
+
+  /**
+   * Admin approves or rejects department notes
+   */
+  async moderateDepartmentNote(
+    adminUser: User,
+    noteId: string,
+    decision: 'APPROVED' | 'REJECTED',
+    rejectionReason?: string
+  ): Promise<void> {
+    const now = new Date().toISOString();
+    await dbService.updateDocument('department_notes', noteId, {
+      approvalStatus: decision,
+      rejectionReason: rejectionReason || '',
+      approvedByAdminId: adminUser.id,
+      approvedAt: decision === 'APPROVED' ? now : undefined,
+      updatedAt: now,
+    });
+
+    await dbService.logAudit(adminUser, 'MODERATE_DEPARTMENT_NOTE', 'department_notes', noteId, {
+      decision,
+      rejectionReason: rejectionReason || '',
+    });
+  },
+
+  /**
+   * Admin updates department note details (e.g. Academic Year, Subject, Exam Year, Title)
+   */
+  async updateDepartmentNote(
+    adminUser: User,
+    noteId: string,
+    updates: Partial<DepartmentNote>
+  ): Promise<void> {
+    const now = new Date().toISOString();
+    await dbService.updateDocument('department_notes', noteId, {
+      ...updates,
+      updatedAt: now,
+    });
+
+    await dbService.logAudit(adminUser, 'UPDATE_DEPARTMENT_NOTE', 'department_notes', noteId, {
+      updates,
+    });
+  },
+
+  /**
+   * Admin or uploading Faculty deletes a department note
+   */
+  async deleteDepartmentNote(actorUser: User, noteId: string): Promise<void> {
+    await dbService.deleteDocument('department_notes', noteId);
+
+    await dbService.logAudit(actorUser, 'DELETE_DEPARTMENT_NOTE', 'department_notes', noteId, {
+      deletedBy: actorUser.fullName,
+      role: actorUser.role,
+    });
+  },
+
+  /**
+   * Admin manages Academic Years (add, rename, update)
+   */
+  async saveAcademicYear(
+    adminUser: User,
+    yearData: Partial<AcademicYear> & { code: string; name: string }
+  ): Promise<AcademicYear> {
+    const yearId = yearData.id || `ay_${yearData.code.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${Date.now().toString(36)}`;
+    const now = new Date().toISOString();
+
+    const academicYear: AcademicYear = {
+      id: yearId,
+      code: yearData.code.trim().toUpperCase(),
+      name: yearData.name.trim(),
+      departmentId: yearData.departmentId,
+      departmentCode: yearData.departmentCode,
+      yearLevel: yearData.yearLevel ?? 1,
+      isActive: yearData.isActive ?? true,
+      createdAt: yearData.createdAt || now,
+      updatedAt: now,
+    };
+
+    await dbService.setDocument('academic_years', yearId, academicYear);
+
+    await dbService.logAudit(adminUser, 'SAVE_ACADEMIC_YEAR', 'academic_years', yearId, {
+      code: academicYear.code,
+      name: academicYear.name,
+      isActive: academicYear.isActive,
+    });
+
+    return academicYear;
+  },
+
+  /**
+   * Admin deactivates or deletes an Academic Year
+   */
+  async deleteAcademicYear(adminUser: User, yearId: string): Promise<void> {
+    await dbService.deleteDocument('academic_years', yearId);
+
+    await dbService.logAudit(adminUser, 'DELETE_ACADEMIC_YEAR', 'academic_years', yearId, {
+      deletedBy: adminUser.fullName,
+    });
+  },
+
+  /**
+   * Admin manages Subjects
+   */
+  async saveSubject(
+    adminUser: User,
+    subjectData: Partial<Subject> & { code: string; name: string; departmentId: string }
+  ): Promise<Subject> {
+    const subjectId = subjectData.id || `sub_${subjectData.code.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+    const now = new Date().toISOString();
+    const subject: Subject = {
+      id: subjectId,
+      code: subjectData.code,
+      name: subjectData.name,
+      departmentId: subjectData.departmentId,
+      semester: subjectData.semester ?? 1,
+      credits: subjectData.credits ?? 3,
+      academicYearId: subjectData.academicYearId,
+      academicYearCode: subjectData.academicYearCode,
+      createdAt: subjectData.createdAt || now,
+      updatedAt: now,
+    };
+
+    await dbService.setDocument('subjects', subjectId, subject);
+
+    await dbService.logAudit(adminUser, 'SAVE_SUBJECT', 'subjects', subjectId, {
+      code: subject.code,
+      name: subject.name,
+    });
+
+    return subject;
+  },
+
+  /**
+   * Admin deletes a Subject
+   */
+  async deleteSubject(adminUser: User, subjectId: string): Promise<void> {
+    await dbService.deleteDocument('subjects', subjectId);
+
+    await dbService.logAudit(adminUser, 'DELETE_SUBJECT', 'subjects', subjectId, {
+      deletedBy: adminUser.fullName,
+    });
   },
 };

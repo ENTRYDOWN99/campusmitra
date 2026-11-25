@@ -22,6 +22,8 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({
 
   const getRoleStyle = (r: UserRole) => {
     switch (r) {
+      case 'SUPER_ADMIN':
+        return 'bg-violet-100 text-violet-800 border-violet-200';
       case 'STUDENT':
         return 'bg-blue-100 text-blue-800 border-blue-200';
       case 'ADMIN':
@@ -42,19 +44,21 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({
       >
         <span
           className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-            role === 'STUDENT'
+            role === 'SUPER_ADMIN'
+              ? 'bg-violet-600'
+              : role === 'STUDENT'
               ? 'bg-blue-500'
               : role === 'ADMIN'
               ? 'bg-rose-500'
               : 'bg-emerald-500'
           }`}
         />
-        {role}
+        {role === 'SUPER_ADMIN' ? 'SUPER ADMIN' : role}
       </span>
 
-      {isSuperAdmin && (
+      {isSuperAdmin && role !== 'SUPER_ADMIN' && (
         <span
-          className={`inline-flex items-center rounded-full border bg-pink-100 text-pink-900 border-pink-300 ${sizeClasses[size]}`}
+          className={`inline-flex items-center rounded-full border bg-violet-100 text-violet-900 border-violet-300 ${sizeClasses[size]}`}
         >
           Super Admin
         </span>

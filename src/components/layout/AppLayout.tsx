@@ -44,6 +44,21 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoSwitcherOpen, setDemoSwitcherOpen] = useState(false);
 
+  const getTargetUrlForRole = (r: string) => {
+    switch (r) {
+      case 'SUPER_ADMIN':
+        return '/super-admin';
+      case 'ADMIN':
+        return '/admin';
+      case 'FACULTY':
+        return '/faculty';
+      case 'STUDENT':
+        return '/student';
+      default:
+        return '/login';
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/login');
@@ -51,6 +66,15 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
   const getThemeClasses = () => {
     switch (role) {
+      case 'SUPER_ADMIN':
+        return {
+          primary: 'bg-violet-600 hover:bg-violet-700 text-white',
+          sidebarActive: 'bg-violet-50 text-violet-700 font-semibold border-r-4 border-violet-600',
+          accentBorder: 'border-violet-200',
+          pill: 'bg-violet-50 text-violet-700',
+          tag: 'text-violet-600',
+          focusRing: 'focus:ring-violet-500',
+        };
       case 'STUDENT':
         return {
           primary: 'bg-blue-600 hover:bg-blue-700 text-white',
@@ -149,7 +173,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                       onClick={async () => {
                         await switchDemoUser(u.email);
                         setDemoSwitcherOpen(false);
-                        navigate(`/${u.role.toLowerCase()}`);
+                        navigate(getTargetUrlForRole(u.role));
                       }}
                       className={`w-full text-left p-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
                         currentUser?.email === u.email
@@ -292,7 +316,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                       onClick={async () => {
                         await switchDemoUser(u.email);
                         setMobileMenuOpen(false);
-                        navigate(`/${u.role.toLowerCase()}`);
+                        navigate(getTargetUrlForRole(u.role));
                       }}
                       className="p-2 border border-slate-200 rounded-lg text-left text-xs hover:bg-slate-50"
                     >

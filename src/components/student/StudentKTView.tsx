@@ -17,6 +17,7 @@ import type {
   KTTimetable,
   KTStatusHistory,
 } from '../../types';
+import { DepartmentNotesLibrary } from './DepartmentNotesLibrary';
 
 export const StudentKTView: React.FC = () => {
   const { currentUser } = useAuth();
@@ -252,6 +253,9 @@ export const StudentKTView: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* New Section: Department Notes Library (Academic Year -> Subject -> Exam Year) */}
+      <DepartmentNotesLibrary />
 
       {/* Section 3: Supplementary Timetable & Exam Halls */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">

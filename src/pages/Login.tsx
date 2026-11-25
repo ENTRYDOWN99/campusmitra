@@ -50,6 +50,9 @@ export const Login: React.FC = () => {
     if (res.success && res.user) {
       // Redirect to authorized role dashboard
       switch (res.user.role) {
+        case 'SUPER_ADMIN':
+          navigate('/super-admin');
+          break;
         case 'ADMIN':
           navigate('/admin');
           break;
@@ -231,7 +234,7 @@ export const Login: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {DEMO_USERS.map((user) => (
                   <button
                     key={user.id}

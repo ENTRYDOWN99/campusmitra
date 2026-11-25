@@ -3,7 +3,7 @@
  * Role-based College Campus Web App
  */
 
-export type UserRole = 'STUDENT' | 'ADMIN' | 'FACULTY';
+export type UserRole = 'SUPER_ADMIN' | 'ADMIN' | 'FACULTY' | 'STUDENT';
 
 export interface BaseEntity {
   id: string;
@@ -11,17 +11,36 @@ export interface BaseEntity {
   updatedAt: string;
 }
 
+export interface AdminModulePermissions {
+  complaints: boolean;
+  rulebook: boolean;
+  kt: boolean;
+  facultyFinder: boolean;
+  notesLibrary: boolean;
+  analytics: boolean;
+}
+
+export interface SystemSettings extends BaseEntity {
+  collegeName: string;
+  slaHours: number; // default 24
+  escalationContact: string;
+  demoModeEnabled: boolean;
+}
+
 export interface User extends BaseEntity {
   email: string;
   fullName: string;
   role: UserRole;
-  isSuperAdmin?: boolean; // For ADMIN role
+  isSuperAdmin?: boolean; // For backward compatibility
   isHOD?: boolean; // For FACULTY role
   departmentId?: string;
   phone?: string;
   studentRollNo?: string;
+  academicYear?: string; // e.g. "FY.BSC.IT"
+  academicYearId?: string;
   avatarUrl?: string;
   isActive: boolean;
+  modulePermissions?: AdminModulePermissions;
 }
 
 export interface Department extends BaseEntity {
@@ -46,6 +65,17 @@ export interface Subject extends BaseEntity {
   departmentId: string;
   semester: number;
   credits: number;
+  academicYearId?: string;
+  academicYearCode?: string; // e.g. "FY.BSC.IT"
+}
+
+export interface AcademicYear extends BaseEntity {
+  code: string; // e.g. "FY.BSC.IT", "SY.BSC.IT", "TY.BSC.IT", "FY.BCOM", "FY.BMS"
+  name: string; // e.g. "First Year B.Sc. IT"
+  departmentId?: string;
+  departmentCode?: string;
+  yearLevel?: number; // 1, 2, 3
+  isActive: boolean;
 }
 
 export interface FacultyProfile extends BaseEntity {
@@ -246,6 +276,24 @@ export interface KTStudent extends BaseEntity {
 }
 
 export type StudyFileApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface DepartmentNote extends BaseEntity {
+  academicYearId: string;
+  academicYearName: string; // e.g. "FY.BSC.IT"
+  subjectId: string;
+  subjectName: string;
+  examYear: number; // e.g. 2024, 2025
+  title: string;
+  description: string;
+  fileUrl: string;
+  fileType: string; // e.g. "PDF"
+  uploadedBy: string; // faculty userId
+  uploadedByName: string; // faculty fullName
+  approvalStatus: StudyFileApprovalStatus;
+  rejectionReason?: string;
+  approvedByAdminId?: string;
+  approvedAt?: string;
+}
 
 export interface KTStudyFile extends BaseEntity {
   subjectId: string;
