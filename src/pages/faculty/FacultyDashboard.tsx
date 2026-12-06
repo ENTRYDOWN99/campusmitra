@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   Users,
@@ -7,6 +7,7 @@ import {
   MessageSquareQuote,
   MessageSquare,
   Bell,
+  Sparkles,
 } from 'lucide-react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import type { NavItem } from '../../components/layout/AppLayout';
@@ -18,10 +19,29 @@ import { PublicComplaintBoard } from '../../components/complaints/PublicComplain
 import { RulebookChatbot } from '../../components/chatbot/RulebookChatbot';
 import { KTFacultyManager } from '../../components/faculty/KTFacultyManager';
 import { NotificationsInbox } from '../../components/common/NotificationsInbox';
+import { CommunityChat } from '../../components/community/CommunityChat';
+import { useMyThreadsUnreadCount } from '../../hooks/useCommunityThreads';
+import { dbService } from '../../services/dbService';
+import { DEFAULT_SYSTEM_SETTINGS } from '../../firebase/seed';
+import type { SystemSettings } from '../../types';
 
 export const FacultyDashboard: React.FC = () => {
   const { currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('status_update');
+  const [communityEnabled, setCommunityEnabled] = useState<boolean>(true);
+  const communityUnread = useMyThreadsUnreadCount(currentUser?.id);
+
+  useEffect(() => {
+    const unsub = dbService.onDocSnapshot(
+      'system_settings',
+      DEFAULT_SYSTEM_SETTINGS.id,
+      (doc: any) => {
+        const s = doc as SystemSettings | null;
+        setCommunityEnabled(!s || s.communityChat !== false);
+      }
+    );
+    return () => unsub();
+  }, []);
 
   const navItems: NavItem[] = [
     {
@@ -66,6 +86,17 @@ export const FacultyDashboard: React.FC = () => {
       shortLabel: 'Alerts',
       icon: Bell,
     },
+    ...(communityEnabled
+      ? [
+          {
+            id: 'community',
+            label: 'Community',
+            shortLabel: 'Community',
+            icon: Sparkles,
+            badgeCount: communityUnread > 0 ? communityUnread : undefined,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -124,6 +155,9 @@ export const FacultyDashboard: React.FC = () => {
         {activeTab === 'notifications' && (
           <NotificationsInbox inline onNavigateTab={setActiveTab} />
         )}
+
+        {/* Tab 8: Community Chat */}
+        {activeTab === 'community' && <CommunityChat />}
       </div>
     </AppLayout>
   );

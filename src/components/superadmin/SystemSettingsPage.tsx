@@ -24,6 +24,7 @@ export const SystemSettingsPage: React.FC = () => {
   const [slaHours, setSlaHours] = useState(DEFAULT_SYSTEM_SETTINGS.slaHours);
   const [escalationContact, setEscalationContact] = useState(DEFAULT_SYSTEM_SETTINGS.escalationContact);
   const [demoModeEnabled, setDemoModeEnabled] = useState(DEFAULT_SYSTEM_SETTINGS.demoModeEnabled);
+  const [communityChatEnabled, setCommunityChatEnabled] = useState(DEFAULT_SYSTEM_SETTINGS.communityChat !== false);
 
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -40,6 +41,7 @@ export const SystemSettingsPage: React.FC = () => {
           setSlaHours(s.slaHours || 24);
           setEscalationContact(s.escalationContact || DEFAULT_SYSTEM_SETTINGS.escalationContact);
           setDemoModeEnabled(Boolean(s.demoModeEnabled));
+          setCommunityChatEnabled(s.communityChat !== false);
         }
       }
     );
@@ -67,6 +69,7 @@ export const SystemSettingsPage: React.FC = () => {
         slaHours: Number(slaHours) || 24,
         escalationContact: escalationContact.trim(),
         demoModeEnabled,
+        communityChat: communityChatEnabled,
         createdAt: settings.createdAt || now,
         updatedAt: now,
       };
@@ -81,12 +84,14 @@ export const SystemSettingsPage: React.FC = () => {
           slaHours: settings.slaHours,
           escalationContact: settings.escalationContact,
           demoModeEnabled: settings.demoModeEnabled,
+          communityChat: settings.communityChat !== false,
         },
         after: {
           collegeName: updated.collegeName,
           slaHours: updated.slaHours,
           escalationContact: updated.escalationContact,
           demoModeEnabled: updated.demoModeEnabled,
+          communityChat: updated.communityChat,
         },
         timestamp: now,
       });
@@ -195,9 +200,29 @@ export const SystemSettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDemoModeEnabled(!demoModeEnabled)}
-              className="text-violet-600 p-1"
+              className="text-violet-600 p-1 min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
             >
               {demoModeEnabled ? (
+                <ToggleRight className="w-7 h-7 text-violet-600" />
+              ) : (
+                <ToggleLeft className="w-7 h-7 text-slate-400" />
+              )}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <div>
+              <div className="font-semibold text-xs text-slate-900">Anonymous Community Chat (`communityChat`)</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">
+                Feature flag enabling anonymous student event-idea communities and private admin-alias threads.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCommunityChatEnabled(!communityChatEnabled)}
+              className="text-violet-600 p-1 min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
+            >
+              {communityChatEnabled ? (
                 <ToggleRight className="w-7 h-7 text-violet-600" />
               ) : (
                 <ToggleLeft className="w-7 h-7 text-slate-400" />

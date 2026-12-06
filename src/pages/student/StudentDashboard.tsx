@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MessageSquare,
   FileWarning,
@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Bell,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import type { NavItem } from '../../components/layout/AppLayout';
@@ -15,12 +16,31 @@ import { ComplaintSubmissionForm } from '../../components/complaints/ComplaintSu
 import { StudentMyComplaints } from '../../components/student/StudentMyComplaints';
 import { RulebookChatbot } from '../../components/chatbot/RulebookChatbot';
 import { StudentKTView } from '../../components/student/StudentKTView';
+import { CommunityChat } from '../../components/community/CommunityChat';
+import { useMyThreadsUnreadCount } from '../../hooks/useCommunityThreads';
 import { useCollegeSetup } from '../../hooks/useCollegeSetup';
+import { dbService } from '../../services/dbService';
+import { DEFAULT_SYSTEM_SETTINGS } from '../../firebase/seed';
+import type { SystemSettings } from '../../types';
 
 export const StudentDashboard: React.FC = () => {
   const { currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('faculty_finder');
+  const [communityEnabled, setCommunityEnabled] = useState<boolean>(true);
   const { setupStatus } = useCollegeSetup();
+  const communityUnread = useMyThreadsUnreadCount(currentUser?.id);
+
+  useEffect(() => {
+    const unsub = dbService.onDocSnapshot(
+      'system_settings',
+      DEFAULT_SYSTEM_SETTINGS.id,
+      (doc: any) => {
+        const s = doc as SystemSettings | null;
+        setCommunityEnabled(!s || s.communityChat !== false);
+      }
+    );
+    return () => unsub();
+  }, []);
 
   const navItems: NavItem[] = [
     {
@@ -30,6 +50,17 @@ export const StudentDashboard: React.FC = () => {
       icon: Compass,
       badgeCount: setupStatus.isComplete ? undefined : 1,
     },
+    ...(communityEnabled
+      ? [
+          {
+            id: 'community',
+            label: 'Community',
+            shortLabel: 'Community',
+            icon: Users,
+            badgeCount: communityUnread > 0 ? communityUnread : undefined,
+          },
+        ]
+      : []),
     {
       id: 'chatbot',
       label: 'Ask Rulebook Chatbot',
@@ -98,6 +129,9 @@ export const StudentDashboard: React.FC = () => {
 
         {/* Tab Content: My KT Status & Approved Files (Phase 6) */}
         {activeTab === 'kt' && <StudentKTView />}
+
+        {/* Tab Content: Anonymous Community Chat */}
+        {activeTab === 'community' && <CommunityChat />}
       </div>
     </AppLayout>
   );

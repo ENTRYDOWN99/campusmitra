@@ -8,6 +8,7 @@ import {
   BarChart3,
   ExternalLink,
   Crown,
+  Users,
 } from 'lucide-react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import type { NavItem } from '../../components/layout/AppLayout';
@@ -17,6 +18,7 @@ import { RoleAndPermissions } from '../../components/superadmin/RoleAndPermissio
 import { SystemSettingsPage } from '../../components/superadmin/SystemSettingsPage';
 import { AuditAndOversight } from '../../components/superadmin/AuditAndOversight';
 import { PlatformAnalytics } from '../../components/superadmin/PlatformAnalytics';
+import { CommunityManager } from '../../components/superadmin/CommunityManager';
 
 export const SuperAdminDashboard: React.FC = () => {
   const { currentUser } = useAuth();
@@ -53,6 +55,12 @@ export const SuperAdminDashboard: React.FC = () => {
       label: 'Platform Analytics',
       shortLabel: 'Analytics',
       icon: BarChart3,
+    },
+    {
+      id: 'communities',
+      label: 'Community Chat Spaces',
+      shortLabel: 'Community',
+      icon: Users,
     },
   ];
 
@@ -106,6 +114,9 @@ export const SuperAdminDashboard: React.FC = () => {
 
         {/* Tab 5: Platform Analytics */}
         {activeTab === 'platform_analytics' && <PlatformAnalytics />}
+
+        {/* Tab 6: Community Chat Spaces */}
+        {activeTab === 'communities' && <CommunityManager />}
       </div>
     </AppLayout>
   );

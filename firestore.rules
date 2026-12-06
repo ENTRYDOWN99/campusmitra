@@ -64,6 +64,17 @@ service cloud.firestore {
                       (isOwner(userId) && request.resource.data.role == resource.data.role);
       // Only SUPER_ADMIN can delete users
       allow delete: if isSuperAdmin();
+
+      // Private per-community anonymous alias link (Owner read & create ONLY; Admins & Super Admins CANNOT read)
+      match /aliases/{communityId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+                      && request.resource.data.aliasId is string
+                      && request.resource.data.aliasId.size() >= 16
+                      && request.resource.data.displayAlias is string
+                      && request.resource.data.displayAlias.size() >= 8;
+        allow update, delete: if false;
+      }
     }
 
     // --- System Settings Collection ---
@@ -261,6 +272,186 @@ service cloud.firestore {
       allow read: if isSuperAdmin() || (isAdminOnly() && resource.data.actorUserId == request.auth.uid);
       allow create: if isAuthenticated();
       allow update, delete: if false; // Append-only
+    }
+
+    // --- Anonymous Community Chat Helpers ---
+    function signedIn() {
+      return isAuthenticated();
+    }
+
+    function isCommunityAdmin(communityId) {
+      return signedIn() && (
+        isSuperAdmin() ||
+        (
+          exists(/databases/$(database)/documents/communities/$(communityId)) &&
+          request.auth.uid in get(/databases/$(database)/documents/communities/$(communityId)).data.adminIds &&
+          (!isAdminOnly() || hasModulePermission('communityChat'))
+        )
+      );
+    }
+
+    function callerHasAlias(communityId, aliasId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/aliases/$(communityId)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)/aliases/$(communityId)).data.aliasId == aliasId;
+    }
+
+    function getThreadData(threadId) {
+      return get(/databases/$(database)/documents/idea_threads/$(threadId)).data;
+    }
+
+    // --- Communities ---
+    match /communities/{communityId} {
+      allow read: if signedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // --- Community Ideas (Public Anonymous Feed) ---
+    match /community_ideas/{ideaId} {
+      // Hidden ideas are only readable by the community admin
+      allow read: if signedIn() && (
+        resource.data.status != 'hidden' ||
+        isCommunityAdmin(resource.data.communityId)
+      );
+
+      // Create: caller's private alias must match, alias must not be blocked,
+      // no identity fields or exact timestamps, and daily rate limit <= 5 enforced via counter doc
+      allow create: if signedIn()
+                    && callerHasAlias(request.resource.data.communityId, request.resource.data.aliasId)
+                    && !exists(/databases/$(database)/documents/blocked_aliases/$(request.resource.data.communityId + '_' + request.resource.data.aliasId))
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.reportCount == 0
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 500
+                    && request.resource.data.createdDay is string
+                    && request.resource.data.createdDay.size() == 10
+                    && !('uid' in request.resource.data)
+                    && !('userId' in request.resource.data)
+                    && !('email' in request.resource.data)
+                    && !('studentRollNo' in request.resource.data)
+                    && !('rollNo' in request.resource.data)
+                    && !('createdAt' in request.resource.data)
+                    && !('updatedAt' in request.resource.data)
+                    && getAfter(/databases/$(database)/documents/alias_rate_limits/$(request.resource.data.communityId + '_' + request.resource.data.aliasId + '_' + request.resource.data.createdDay)).data.count <= 5;
+
+      // Update: community admin updates status/note/text, OR signed-in user reports (+1 reportCount, auto-hide >= 3)
+      allow update: if (
+                      isCommunityAdmin(resource.data.communityId) &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNote', 'text']) &&
+                      request.resource.data.status in ['new', 'interested', 'needs_changes', 'not_now', 'converted', 'hidden']
+                    ) || (
+                      signedIn() &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount', 'status']) &&
+                      request.resource.data.reportCount == resource.data.reportCount + 1 &&
+                      (
+                        (request.resource.data.reportCount >= 3 && request.resource.data.status == 'hidden') ||
+                        (request.resource.data.reportCount < 3 && request.resource.data.status == resource.data.status)
+                      ) &&
+                      !exists(/databases/$(database)/documents/idea_reports/$(hashing.sha256(ideaId + '_' + request.auth.uid).toHexString().lower())) &&
+                      existsAfter(/databases/$(database)/documents/idea_reports/$(hashing.sha256(ideaId + '_' + request.auth.uid).toHexString().lower()))
+                    );
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // --- Per-Alias Daily Rate Limit Counters ---
+    match /alias_rate_limits/{rateId} {
+      allow read: if signedIn() && (
+        isCommunityAdmin(resource.data.communityId) ||
+        callerHasAlias(resource.data.communityId, resource.data.aliasId)
+      );
+      allow create: if signedIn()
+                    && rateId == request.resource.data.communityId + '_' + request.resource.data.aliasId + '_' + request.resource.data.createdDay
+                    && callerHasAlias(request.resource.data.communityId, request.resource.data.aliasId)
+                    && request.resource.data.count == 1;
+      allow update: if signedIn()
+                    && callerHasAlias(resource.data.communityId, resource.data.aliasId)
+                    && request.resource.data.count == resource.data.count + 1
+                    && request.resource.data.count <= 5
+                    && request.resource.data.communityId == resource.data.communityId
+                    && request.resource.data.aliasId == resource.data.aliasId
+                    && request.resource.data.createdDay == resource.data.createdDay;
+      allow delete: if false;
+    }
+
+    // --- Private Idea Threads ---
+    match /idea_threads/{threadId} {
+      allow read: if signedIn() && (
+        isCommunityAdmin(resource.data.communityId) ||
+        callerHasAlias(resource.data.communityId, resource.data.aliasId)
+      );
+      allow create: if isCommunityAdmin(request.resource.data.communityId)
+                    && request.resource.data.status == 'open'
+                    && !('uid' in request.resource.data)
+                    && !('studentUid' in request.resource.data);
+      allow update: if signedIn()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                    && request.resource.data.status == 'closed'
+                    && (
+                      isCommunityAdmin(resource.data.communityId) ||
+                      callerHasAlias(resource.data.communityId, resource.data.aliasId)
+                    );
+      allow delete: if false;
+    }
+
+    // --- Private Thread Messages ---
+    match /thread_messages/{messageId} {
+      allow read: if signedIn()
+                  && exists(/databases/$(database)/documents/idea_threads/$(resource.data.threadId))
+                  && (
+                    isCommunityAdmin(getThreadData(resource.data.threadId).communityId) ||
+                    callerHasAlias(
+                      getThreadData(resource.data.threadId).communityId,
+                      getThreadData(resource.data.threadId).aliasId
+                    )
+                  );
+      allow create: if signedIn()
+                    && exists(/databases/$(database)/documents/idea_threads/$(request.resource.data.threadId))
+                    && getThreadData(request.resource.data.threadId).status == 'open'
+                    && !('uid' in request.resource.data)
+                    && !('userId' in request.resource.data)
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 500
+                    && (
+                      (
+                        request.resource.data.sender == 'admin' &&
+                        request.resource.data.type == 'text' &&
+                        isCommunityAdmin(getThreadData(request.resource.data.threadId).communityId)
+                      ) || (
+                        request.resource.data.sender == 'poster' &&
+                        request.resource.data.type in ['text', 'reveal'] &&
+                        callerHasAlias(
+                          getThreadData(request.resource.data.threadId).communityId,
+                          getThreadData(request.resource.data.threadId).aliasId
+                        )
+                      )
+                    );
+      allow update, delete: if false;
+    }
+
+    // --- Idea Reports (One per user per idea via SHA-256 hashed doc ID) ---
+    match /idea_reports/{reportId} {
+      allow read: if signedIn()
+                  && exists(/databases/$(database)/documents/community_ideas/$(resource.data.ideaId))
+                  && isCommunityAdmin(get(/databases/$(database)/documents/community_ideas/$(resource.data.ideaId)).data.communityId);
+      allow create: if signedIn()
+                    && reportId == hashing.sha256(request.resource.data.ideaId + '_' + request.auth.uid).toHexString().lower()
+                    && !('reportedBy' in request.resource.data)
+                    && !('uid' in request.resource.data)
+                    && request.resource.data.ideaId is string
+                    && request.resource.data.reason is string
+                    && request.resource.data.createdDay is string;
+      allow update, delete: if false;
+    }
+
+    // --- Blocked Aliases ---
+    match /blocked_aliases/{blockId} {
+      allow read: if isCommunityAdmin(resource.data.communityId);
+      allow create, update: if isCommunityAdmin(request.resource.data.communityId)
+                            && blockId == request.resource.data.communityId + '_' + request.resource.data.aliasId;
+      allow delete: if isCommunityAdmin(resource.data.communityId);
     }
   }
 }

@@ -216,7 +216,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       </header>
 
       {/* Main Body with Sidebar + Content */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto pb-16 lg:pb-0">
+      <div className="flex-1 flex max-w-7xl w-full mx-auto pb-24 lg:pb-0">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 p-4 shrink-0">
           <div className="mb-4 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200/60">
@@ -337,17 +337,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 px-2 py-1 shadow-lg">
-        <div className="flex items-center justify-around">
-          {navItems.slice(0, 5).map((item) => {
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 px-2 pt-1 pb-safe shadow-lg">
+        <div className="flex items-center justify-around overflow-x-auto">
+          {navItems.slice(0, 6).map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-colors relative min-w-[56px] ${
-                  isActive ? theme.tag + ' font-bold' : 'text-slate-400 hover:text-slate-600'
+                className={`flex flex-col items-center justify-center min-h-[44px] py-1.5 px-2 rounded-xl transition-colors relative min-w-[54px] shrink-0 ${
+                  isActive ? theme.tag + ' font-bold' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
                 <Icon className="w-5 h-5 mb-0.5" />

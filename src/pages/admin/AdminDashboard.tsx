@@ -9,6 +9,7 @@ import {
   Shield,
   UserCheck,
   ExternalLink,
+  Users,
 } from 'lucide-react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import type { NavItem } from '../../components/layout/AppLayout';
@@ -19,12 +20,31 @@ import { RulebookManager } from '../../components/admin/RulebookManager';
 import { KTAdminManager } from '../../components/admin/KTAdminManager';
 import { AdminAnalyticsAndAudit } from '../../components/admin/AdminAnalyticsAndAudit';
 import { AdminRoleManager } from '../../components/admin/AdminRoleManager';
+import { AdminIdeaReview } from '../../components/community/AdminIdeaReview';
+import { CommunityChat } from '../../components/community/CommunityChat';
 import { useCollegeSetup } from '../../hooks/useCollegeSetup';
+import { dbService } from '../../services/dbService';
+import { DEFAULT_SYSTEM_SETTINGS } from '../../firebase/seed';
+import type { SystemSettings } from '../../types';
 
 export const AdminDashboard: React.FC = () => {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const { setupStatus } = useCollegeSetup();
+  const [communityEnabled, setCommunityEnabled] = useState<boolean>(true);
+  const [communitySubView, setCommunitySubView] = useState<'REVIEW' | 'PUBLIC'>('REVIEW');
+
+  useEffect(() => {
+    const unsub = dbService.onDocSnapshot(
+      'system_settings',
+      DEFAULT_SYSTEM_SETTINGS.id,
+      (doc: any) => {
+        const s = doc as SystemSettings | null;
+        setCommunityEnabled(!s || s.communityChat !== false);
+      }
+    );
+    return () => unsub();
+  }, []);
 
   const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
   const perms = currentUser?.modulePermissions;
@@ -73,6 +93,13 @@ export const AdminDashboard: React.FC = () => {
       shortLabel: 'Analytics',
       icon: BarChart3,
       allowed: isSuperAdmin || perms?.analytics !== false,
+    },
+    {
+      id: 'community',
+      label: 'Community',
+      shortLabel: 'Community',
+      icon: Users,
+      allowed: communityEnabled && (isSuperAdmin || perms?.communityChat !== false),
     },
   ];
 
@@ -143,6 +170,37 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 6: Analytics & Audit Logs (Phase 7) */}
         {activeTab === 'analytics_audit' && <AdminAnalyticsAndAudit />}
+
+        {/* Tab 7: Anonymous Community Chat & Review */}
+        {activeTab === 'community' && (
+          <div className="space-y-4">
+            <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setCommunitySubView('REVIEW')}
+                className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  communitySubView === 'REVIEW'
+                    ? 'bg-rose-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Moderation & Private Threads
+              </button>
+              <button
+                type="button"
+                onClick={() => setCommunitySubView('PUBLIC')}
+                className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  communitySubView === 'PUBLIC'
+                    ? 'bg-rose-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Public Feed View
+              </button>
+            </div>
+            {communitySubView === 'REVIEW' ? <AdminIdeaReview /> : <CommunityChat />}
+          </div>
+        )}
       </div>
     </AppLayout>
   );

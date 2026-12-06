@@ -22,6 +22,11 @@ import type {
   Notification,
   AuditLog,
   SystemSettings,
+  Community,
+  UserCommunityAlias,
+  CommunityIdea,
+  IdeaThread,
+  ThreadMessage,
 } from '../types';
 
 export const DEMO_USERS: User[] = [
@@ -52,6 +57,7 @@ export const DEMO_USERS: User[] = [
       facultyFinder: true,
       notesLibrary: true,
       analytics: true,
+      communityChat: true,
     },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -308,6 +314,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   slaHours: 24,
   escalationContact: 'Dr. Rajesh Sharma (Dean / Principal) - principal@campusmitra.edu',
   demoModeEnabled: true,
+  communityChat: true,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 };
@@ -1028,6 +1035,102 @@ export const DEMO_DEPARTMENT_NOTES: DepartmentNote[] = [
     updatedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
   },
 ];
+
+// --- Anonymous Community Chat Seed Data ---
+const todayDay = new Date().toISOString().slice(0, 10);
+const yesterdayDay = new Date(Date.now() - 86400 * 1000).toISOString().slice(0, 10);
+
+export const DEMO_COMMUNITIES: Community[] = [
+  {
+    id: 'comm_campus_events',
+    name: 'Campus Events & Cultural Ideas',
+    description: 'Pitch college fest themes, cultural nights, hackathons, and campus-wide student activities anonymously.',
+    adminIds: ['user_admin_01', 'user_super_admin_01'],
+    isActive: true,
+    createdAt: new Date(Date.now() - 10 * 86400 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 10 * 86400 * 1000).toISOString(),
+  },
+  {
+    id: 'comm_tech_clubs',
+    name: 'Tech & Coding Club Proposals',
+    description: 'Suggest hands-on workshops, open-source sprints, alumni talks, and coding competitions.',
+    adminIds: ['user_admin_01', 'user_super_admin_01'],
+    isActive: true,
+    createdAt: new Date(Date.now() - 8 * 86400 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 8 * 86400 * 1000).toISOString(),
+  },
+];
+
+// Private alias stored strictly under users/{uid}/aliases/{communityId}
+export const DEMO_STUDENT_ALIAS: { uid: string; alias: UserCommunityAlias } = {
+  uid: 'user_student_01',
+  alias: {
+    id: 'comm_campus_events',
+    aliasId: '7f3a9c12e4b08d51a2c3f4e5d6b7a801',
+    displayAlias: 'Student-7F3A9C12',
+    createdAt: new Date(Date.now() - 2 * 86400 * 1000).toISOString(),
+  },
+};
+
+export const DEMO_COMMUNITY_IDEAS: CommunityIdea[] = [
+  {
+    id: 'idea_demo_01',
+    communityId: 'comm_campus_events',
+    aliasId: '7f3a9c12e4b08d51a2c3f4e5d6b7a801',
+    displayAlias: 'Student-7F3A9C12',
+    text: '24-hour inter-department Build-a-Campus Hackathon focusing on real campus tools (canteen pre-order, library seat finder, and bus tracker).',
+    status: 'interested',
+    adminNote: 'Great alignment with next month tech fest. Let us discuss logistics privately.',
+    createdDay: yesterdayDay,
+    reportCount: 0,
+  },
+  {
+    id: 'idea_demo_02',
+    communityId: 'comm_campus_events',
+    aliasId: '9a14e20c7b55f8103c2d4e6f8a0b1c2d',
+    displayAlias: 'Student-9A14E20C',
+    text: 'Host an open-air indie music and poetry evening in the central courtyard after internal exams wrap up.',
+    status: 'new',
+    createdDay: todayDay,
+    reportCount: 0,
+  },
+  {
+    id: 'idea_demo_03',
+    communityId: 'comm_tech_clubs',
+    aliasId: '3b80d15e4a92c7019f8e7d6c5b4a3210',
+    displayAlias: 'Student-3B80D15E',
+    text: 'Peer-led weekend clinic on Git, GitHub PRs, and deploying first React apps before internship season.',
+    status: 'needs_changes',
+    adminNote: 'Please suggest preferred lab slots and expected batch size.',
+    createdDay: yesterdayDay,
+    reportCount: 0,
+  },
+];
+
+export const DEMO_IDEA_THREADS: IdeaThread[] = [
+  {
+    id: 'thread_demo_01',
+    communityId: 'comm_campus_events',
+    ideaId: 'idea_demo_01',
+    aliasId: '7f3a9c12e4b08d51a2c3f4e5d6b7a801',
+    displayAlias: 'Student-7F3A9C12',
+    adminId: 'user_admin_01',
+    status: 'open',
+    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+  },
+];
+
+export const DEMO_THREAD_MESSAGES: ThreadMessage[] = [
+  {
+    id: 'tmsg_demo_01',
+    threadId: 'thread_demo_01',
+    sender: 'admin',
+    type: 'text',
+    text: 'Hi! We really like your Build-a-Campus Hackathon idea. Could you share if 3 or 4 members per team would work best, and whether you would like to help coordinate? You can stay anonymous unless you choose to reveal your name.',
+    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+  },
+];
+
 
 
 

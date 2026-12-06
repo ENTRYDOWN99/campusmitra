@@ -18,6 +18,7 @@ export interface AdminModulePermissions {
   facultyFinder: boolean;
   notesLibrary: boolean;
   analytics: boolean;
+  communityChat?: boolean;
 }
 
 export interface SystemSettings extends BaseEntity {
@@ -25,6 +26,7 @@ export interface SystemSettings extends BaseEntity {
   slaHours: number; // default 24
   escalationContact: string;
   demoModeEnabled: boolean;
+  communityChat?: boolean;
 }
 
 export interface User extends BaseEntity {
@@ -352,4 +354,88 @@ export interface AuditLog {
   targetDocumentId: string;
   metadata?: Record<string, unknown>;
   createdAt: string;
+}
+
+// --- Anonymous Community Chat Module ---
+
+export interface Community extends BaseEntity {
+  name: string;
+  description: string;
+  adminIds: string[];
+  isActive: boolean;
+}
+
+export interface UserCommunityAlias {
+  id: string; // communityId
+  aliasId: string; // 128-bit random hex
+  displayAlias: string; // e.g. "Student-7F3A9C12"
+  createdAt: string;
+}
+
+export type CommunityIdeaStatus =
+  | 'new'
+  | 'interested'
+  | 'needs_changes'
+  | 'not_now'
+  | 'converted'
+  | 'hidden';
+
+export interface CommunityIdea {
+  id: string;
+  communityId: string;
+  aliasId: string;
+  displayAlias: string;
+  text: string;
+  status: CommunityIdeaStatus;
+  adminNote?: string;
+  createdDay: string; // YYYY-MM-DD only, no exact time
+  reportCount: number;
+}
+
+export type IdeaThreadStatus = 'open' | 'closed';
+
+export interface IdeaThread {
+  id: string;
+  communityId: string;
+  ideaId: string;
+  aliasId: string;
+  displayAlias?: string;
+  adminId: string;
+  status: IdeaThreadStatus;
+  createdAt: string;
+}
+
+export type ThreadMessageSender = 'admin' | 'poster';
+export type ThreadMessageType = 'text' | 'reveal';
+
+export interface ThreadMessage {
+  id: string;
+  threadId: string;
+  sender: ThreadMessageSender;
+  type: ThreadMessageType;
+  text: string;
+  createdAt: string;
+}
+
+export interface IdeaReport {
+  id: string; // one-way SHA-256 hash of ideaId + uid
+  ideaId: string;
+  reason: string;
+  createdDay: string;
+}
+
+export interface BlockedAlias {
+  id: string; // `${communityId}_${aliasId}`
+  communityId: string;
+  aliasId: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface AliasDailyRateLimit {
+  id: string; // `${communityId}_${aliasId}_${createdDay}`
+  communityId: string;
+  aliasId: string;
+  createdDay: string;
+  count: number;
 }

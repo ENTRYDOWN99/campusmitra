@@ -9,7 +9,12 @@ import {
   onSnapshot,
   query,
   where,
+  orderBy,
+  limit,
+  startAfter,
+  writeBatch,
   serverTimestamp,
+  type QueryConstraint,
 } from 'firebase/firestore';
 import { db, hasLiveFirebaseConfig } from '../firebase/config';
 import {
@@ -36,8 +41,27 @@ import {
   DEMO_ACADEMIC_YEARS,
   DEMO_DEPARTMENT_NOTES,
   DEFAULT_SYSTEM_SETTINGS,
+  DEMO_COMMUNITIES,
+  DEMO_STUDENT_ALIAS,
+  DEMO_COMMUNITY_IDEAS,
+  DEMO_IDEA_THREADS,
+  DEMO_THREAD_MESSAGES,
 } from '../firebase/seed';
 import type { User } from '../types';
+
+export interface QueryFilter {
+  field: string;
+  op: '==' | '!=' | 'in' | 'array-contains';
+  value: any;
+}
+
+export interface QueryOptions {
+  filters?: QueryFilter[];
+  orderByField?: string;
+  orderDir?: 'asc' | 'desc';
+  limitCount?: number;
+  startAfterValue?: any;
+}
 
 const STORAGE_KEY_PREFIX = 'campusmitra_db_';
 
@@ -78,6 +102,13 @@ export class LocalStore {
       'academic_years',
       'department_notes',
       'system_settings',
+      'communities',
+      'community_ideas',
+      'idea_threads',
+      'thread_messages',
+      'idea_reports',
+      'blocked_aliases',
+      'alias_rate_limits',
     ];
 
     collections.forEach((col) => {
@@ -92,6 +123,22 @@ export class LocalStore {
         this.data[col] = {};
       }
     });
+
+    // Also hydrate any dynamic subcollection keys (e.g. users/{uid}/aliases) from localStorage
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STORAGE_KEY_PREFIX)) {
+        const col = k.slice(STORAGE_KEY_PREFIX.length);
+        if (!this.data[col]) {
+          try {
+            const raw = localStorage.getItem(k);
+            this.data[col] = raw ? JSON.parse(raw) : {};
+          } catch {
+            this.data[col] = {};
+          }
+        }
+      }
+    }
 
     // If users collection is empty, seed demo users
     if (Object.keys(this.data['users'] || {}).length === 0) {
@@ -126,8 +173,45 @@ export class LocalStore {
       if (Object.keys(this.data['system_settings'] || {}).length === 0) {
         this.data['system_settings'][DEFAULT_SYSTEM_SETTINGS.id] = DEFAULT_SYSTEM_SETTINGS;
         this.persist('system_settings');
+      } else {
+        const existingSettings = this.data['system_settings'][DEFAULT_SYSTEM_SETTINGS.id];
+        if (existingSettings && existingSettings.communityChat === undefined) {
+          this.data['system_settings'][DEFAULT_SYSTEM_SETTINGS.id] = {
+            ...existingSettings,
+            communityChat: true,
+          };
+          this.persist('system_settings');
+        }
+      }
+      if (Object.keys(this.data['communities'] || {}).length === 0) {
+        this.seedCommunityChat();
       }
     }
+  }
+
+  public seedCommunityChat() {
+    DEMO_COMMUNITIES.forEach((c) => {
+      this.data['communities'][c.id] = c;
+    });
+    const aliasCol = `users/${DEMO_STUDENT_ALIAS.uid}/aliases`;
+    if (!this.data[aliasCol]) this.data[aliasCol] = {};
+    this.data[aliasCol][DEMO_STUDENT_ALIAS.alias.id] = DEMO_STUDENT_ALIAS.alias;
+
+    DEMO_COMMUNITY_IDEAS.forEach((idea) => {
+      this.data['community_ideas'][idea.id] = idea;
+    });
+    DEMO_IDEA_THREADS.forEach((t) => {
+      this.data['idea_threads'][t.id] = t;
+    });
+    DEMO_THREAD_MESSAGES.forEach((m) => {
+      this.data['thread_messages'][m.id] = m;
+    });
+
+    this.persist('communities');
+    this.persist(aliasCol);
+    this.persist('community_ideas');
+    this.persist('idea_threads');
+    this.persist('thread_messages');
   }
 
   public seedDepartmentNotes() {
@@ -239,6 +323,7 @@ export class LocalStore {
     this.seedKT();
     this.seedPolishData();
     this.seedDepartmentNotes();
+    this.seedCommunityChat();
   }
 
   private persist(col: string) {
@@ -257,17 +342,23 @@ export class LocalStore {
     return this.data[col]?.[id] || null;
   }
 
-  public setDoc(col: string, id: string, docData: any) {
+  public setDoc(col: string, id: string, docData: any, options?: { omitTimestamps?: boolean }) {
     if (!this.data[col]) this.data[col] = {};
     const now = new Date().toISOString();
     const existing = this.data[col][id] || {};
-    const merged = {
-      ...existing,
-      ...docData,
-      id,
-      createdAt: existing.createdAt || now,
-      updatedAt: now,
-    };
+    const merged = options?.omitTimestamps
+      ? {
+          ...existing,
+          ...docData,
+          id,
+        }
+      : {
+          ...existing,
+          ...docData,
+          id,
+          createdAt: existing.createdAt || now,
+          updatedAt: now,
+        };
     this.data[col][id] = merged;
     this.persist(col);
     this.notifyCollection(col);
@@ -275,15 +366,20 @@ export class LocalStore {
     return merged;
   }
 
-  public updateDoc(col: string, id: string, docData: any) {
+  public updateDoc(col: string, id: string, docData: any, options?: { omitTimestamps?: boolean }) {
     if (!this.data[col] || !this.data[col][id]) {
       throw new Error(`Document ${col}/${id} does not exist`);
     }
-    const merged = {
-      ...this.data[col][id],
-      ...docData,
-      updatedAt: new Date().toISOString(),
-    };
+    const merged = options?.omitTimestamps
+      ? {
+          ...this.data[col][id],
+          ...docData,
+        }
+      : {
+          ...this.data[col][id],
+          ...docData,
+          updatedAt: new Date().toISOString(),
+        };
     this.data[col][id] = merged;
     this.persist(col);
     this.notifyCollection(col);
@@ -298,6 +394,51 @@ export class LocalStore {
       this.notifyCollection(col);
       this.notifyDoc(col, id, null);
     }
+  }
+
+  public queryCollection(col: string, options: QueryOptions = {}): any[] {
+    let docs = this.getCollection(col);
+    if (options.filters && options.filters.length > 0) {
+      docs = docs.filter((d) =>
+        options.filters!.every((f) => {
+          const val = d[f.field];
+          switch (f.op) {
+            case '==':
+              return val === f.value;
+            case '!=':
+              return val !== f.value;
+            case 'in':
+              return Array.isArray(f.value) && f.value.includes(val);
+            case 'array-contains':
+              return Array.isArray(val) && val.includes(f.value);
+            default:
+              return true;
+          }
+        })
+      );
+    }
+    if (options.orderByField) {
+      const field = options.orderByField;
+      const dir = options.orderDir === 'asc' ? 1 : -1;
+      docs.sort((a, b) => {
+        const av = a[field] ?? '';
+        const bv = b[field] ?? '';
+        if (av < bv) return -1 * dir;
+        if (av > bv) return 1 * dir;
+        return 0;
+      });
+    }
+    if (options.startAfterValue !== undefined && options.orderByField) {
+      const field = options.orderByField;
+      const idx = docs.findIndex((d) => d[field] === options.startAfterValue);
+      if (idx >= 0) {
+        docs = docs.slice(idx + 1);
+      }
+    }
+    if (options.limitCount && options.limitCount > 0) {
+      docs = docs.slice(0, options.limitCount);
+    }
+    return docs;
   }
 
   public subscribeCollection(col: string, callback: (docs: any[]) => void): () => void {
@@ -407,43 +548,170 @@ export const dbService = {
     return localStore.getDoc('users', id) as User | null;
   },
 
-  async setDocument(colName: string, id: string, data: any) {
+  async getDocument(colName: string, id: string): Promise<any | null> {
     if (hasLiveFirebaseConfig) {
       try {
-        await setDoc(doc(db, colName, id), {
-          ...data,
-          updatedAt: serverTimestamp(),
-        }, { merge: true });
+        const snap = await getDoc(doc(db, colName, id));
+        if (snap.exists()) {
+          return { id: snap.id, ...snap.data() };
+        }
+        return null;
+      } catch (e) {
+        console.warn(`Live Firestore getDocument error on ${colName}/${id}:`, e);
+        throw e;
+      }
+    }
+    return localStore.getDoc(colName, id);
+  },
+
+  async setDocument(
+    colName: string,
+    id: string,
+    data: any,
+    options?: { omitTimestamps?: boolean; strictFirestore?: boolean }
+  ) {
+    if (hasLiveFirebaseConfig) {
+      try {
+        const payload = options?.omitTimestamps
+          ? { ...data }
+          : { ...data, updatedAt: serverTimestamp() };
+        await setDoc(doc(db, colName, id), payload, { merge: !options?.omitTimestamps });
       } catch (e) {
         console.warn(`Live Firestore setDoc error on ${colName}/${id}:`, e);
+        if (options?.strictFirestore) throw e;
       }
     }
-    return localStore.setDoc(colName, id, data);
+    return localStore.setDoc(colName, id, data, options);
   },
 
-  async updateDocument(colName: string, id: string, data: any) {
+  async updateDocument(
+    colName: string,
+    id: string,
+    data: any,
+    options?: { omitTimestamps?: boolean; strictFirestore?: boolean }
+  ) {
     if (hasLiveFirebaseConfig) {
       try {
-        await updateDoc(doc(db, colName, id), {
-          ...data,
-          updatedAt: serverTimestamp(),
-        });
+        const payload = options?.omitTimestamps
+          ? { ...data }
+          : { ...data, updatedAt: serverTimestamp() };
+        await updateDoc(doc(db, colName, id), payload);
       } catch (e) {
         console.warn(`Live Firestore updateDoc error on ${colName}/${id}:`, e);
+        if (options?.strictFirestore) throw e;
       }
     }
-    return localStore.updateDoc(colName, id, data);
+    return localStore.updateDoc(colName, id, data, options);
   },
 
-  async deleteDocument(colName: string, id: string) {
+  async deleteDocument(colName: string, id: string, options?: { strictFirestore?: boolean }) {
     if (hasLiveFirebaseConfig) {
       try {
         await deleteDoc(doc(db, colName, id));
       } catch (e) {
         console.warn(`Live Firestore deleteDoc error on ${colName}/${id}:`, e);
+        if (options?.strictFirestore) throw e;
       }
     }
     return localStore.deleteDoc(colName, id);
+  },
+
+  async writeBatchOperations(
+    ops: Array<{
+      type: 'set' | 'update';
+      colName: string;
+      id: string;
+      data: any;
+      omitTimestamps?: boolean;
+    }>
+  ) {
+    if (hasLiveFirebaseConfig) {
+      const batch = writeBatch(db);
+      for (const op of ops) {
+        const ref = doc(db, op.colName, op.id);
+        const payload = op.omitTimestamps
+          ? { ...op.data }
+          : { ...op.data, updatedAt: serverTimestamp() };
+        if (op.type === 'set') {
+          batch.set(ref, payload);
+        } else {
+          batch.update(ref, payload);
+        }
+      }
+      await batch.commit();
+    }
+    for (const op of ops) {
+      if (op.type === 'set') {
+        localStore.setDoc(op.colName, op.id, op.data, { omitTimestamps: op.omitTimestamps });
+      } else {
+        localStore.updateDoc(op.colName, op.id, op.data, { omitTimestamps: op.omitTimestamps });
+      }
+    }
+  },
+
+  async queryDocuments(colName: string, options: QueryOptions = {}): Promise<any[]> {
+    if (hasLiveFirebaseConfig) {
+      const constraints: QueryConstraint[] = [];
+      if (options.filters) {
+        for (const f of options.filters) {
+          constraints.push(where(f.field, f.op, f.value));
+        }
+      }
+      if (options.orderByField) {
+        constraints.push(orderBy(options.orderByField, options.orderDir || 'desc'));
+      }
+      if (options.startAfterValue !== undefined) {
+        constraints.push(startAfter(options.startAfterValue));
+      }
+      if (options.limitCount && options.limitCount > 0) {
+        constraints.push(limit(options.limitCount));
+      }
+      const q = query(collection(db, colName), ...constraints);
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }
+    return localStore.queryCollection(colName, options);
+  },
+
+  onFilteredSnapshot(
+    colName: string,
+    options: QueryOptions,
+    callback: (docs: any[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
+    if (hasLiveFirebaseConfig) {
+      try {
+        const constraints: QueryConstraint[] = [];
+        if (options.filters) {
+          for (const f of options.filters) {
+            constraints.push(where(f.field, f.op, f.value));
+          }
+        }
+        if (options.orderByField) {
+          constraints.push(orderBy(options.orderByField, options.orderDir || 'desc'));
+        }
+        if (options.limitCount && options.limitCount > 0) {
+          constraints.push(limit(options.limitCount));
+        }
+        const q = query(collection(db, colName), ...constraints);
+        return onSnapshot(
+          q,
+          (snap) => {
+            const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            callback(docs);
+          },
+          (err) => {
+            console.warn(`Firestore filtered onSnapshot error on ${colName}:`, err);
+            onError?.(err);
+          }
+        );
+      } catch (e) {
+        console.warn(`Could not attach filtered listener on ${colName}:`, e);
+      }
+    }
+    return localStore.subscribeCollection(colName, () => {
+      callback(localStore.queryCollection(colName, options));
+    });
   },
 
   onCollectionSnapshot(colName: string, callback: (docs: any[]) => void): () => void {

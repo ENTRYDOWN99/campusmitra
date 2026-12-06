@@ -52,7 +52,12 @@ export const RoleAndPermissions: React.FC = () => {
 
   const getAdminModules = (user: User): AdminModulePermissions => {
     if (permMap[user.id]) return permMap[user.id];
-    if (user.modulePermissions) return user.modulePermissions;
+    if (user.modulePermissions) {
+      return {
+        ...user.modulePermissions,
+        communityChat: user.modulePermissions.communityChat !== false,
+      };
+    }
     return {
       complaints: true,
       rulebook: true,
@@ -60,6 +65,7 @@ export const RoleAndPermissions: React.FC = () => {
       facultyFinder: true,
       notesLibrary: true,
       analytics: true,
+      communityChat: true,
     };
   };
 
@@ -391,8 +397,8 @@ export const RoleAndPermissions: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* 6 Module Checkboxes */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 flex-1">
+                    {/* 7 Module Checkboxes */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 flex-1">
                       {[
                         { key: 'complaints', label: 'Complaints & Vault' },
                         { key: 'rulebook', label: 'Rulebook' },
@@ -400,9 +406,10 @@ export const RoleAndPermissions: React.FC = () => {
                         { key: 'facultyFinder', label: 'Faculty Finder' },
                         { key: 'notesLibrary', label: 'Notes Library' },
                         { key: 'analytics', label: 'Analytics' },
+                        { key: 'communityChat', label: 'Community Chat' },
                       ].map((item) => {
                         const mKey = item.key as keyof AdminModulePermissions;
-                        const isChecked = modules[mKey];
+                        const isChecked = Boolean(modules[mKey]);
 
                         return (
                           <label
