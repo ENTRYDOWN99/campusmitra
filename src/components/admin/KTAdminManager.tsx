@@ -405,15 +405,15 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
   const clearedKTStudents = ktStudents.filter((s) => s.status === 'CLEARED');
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack min-w-0">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-xs font-semibold backdrop-blur-md">
-            <GraduationCap className="w-4 h-4 text-rose-300" />
-            University Keep-Terms (KT) Examination Authority
+      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md">
+            <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-300 shrink-0" />
+            <span>University Keep-Terms (KT) Examination Authority</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-black tracking-tight">
             Academic KT & Supplementary Examination Center
           </h2>
           <p className="text-rose-100/90 text-xs sm:text-sm leading-relaxed">
@@ -434,33 +434,33 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between gap-3 bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 shadow-sm min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
           <button
             onClick={() => setActiveTab('CSV_UPLOAD')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'CSV_UPLOAD'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Upload className="w-4 h-4" />
+            <Upload className="w-4 h-4 shrink-0" />
             <span>Upload Results CSV</span>
           </button>
 
           <button
             onClick={() => setActiveTab('FILES_MODERATION')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'FILES_MODERATION'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <FileCheck2 className="w-4 h-4" />
+            <FileCheck2 className="w-4 h-4 shrink-0" />
             <span>Notes & Files Moderation</span>
             {(departmentNotes.filter((n) => n.approvalStatus === 'PENDING').length +
               studyFiles.filter((f) => f.approvalStatus === 'PENDING').length) > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-900 font-bold animate-pulse">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-900 font-bold animate-pulse">
                 {departmentNotes.filter((n) => n.approvalStatus === 'PENDING').length +
                   studyFiles.filter((f) => f.approvalStatus === 'PENDING').length} Pending
               </span>
@@ -469,45 +469,45 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
 
           <button
             onClick={() => setActiveTab('ACADEMIC_SETUP')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'ACADEMIC_SETUP'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-4 h-4 shrink-0" />
             <span>Academic Years & Subjects</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-700">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">
               {academicYears.length} AY / {subjects.length} Sub
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('TIMETABLE')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'TIMETABLE'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar className="w-4 h-4 shrink-0" />
             <span>Publish Timetable</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-700">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">
               {timetable.length}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('FINALIZATION')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'FINALIZATION'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>Re-Exam & Final Status</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-700">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">
               {pendingKTStudents.length} Pending
             </span>
           </button>
@@ -678,31 +678,31 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
             </div>
 
             {/* Sub-toggle between Department Notes & Remedial Files */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold self-start sm:self-auto">
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setModerationType('DEPT_NOTES')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   moderationType === 'DEPT_NOTES'
                     ? 'bg-white text-rose-700 shadow-2xs font-extrabold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Library className="w-3.5 h-3.5" />
-                Department Notes ({departmentNotes.length})
+                <Library className="w-3.5 h-3.5 shrink-0" />
+                <span>Department Notes ({departmentNotes.length})</span>
                 {departmentNotes.filter((n) => n.approvalStatus === 'PENDING').length > 0 && (
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                 )}
               </button>
               <button
                 onClick={() => setModerationType('REMEDIAL_FILES')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   moderationType === 'REMEDIAL_FILES'
                     ? 'bg-white text-rose-700 shadow-2xs font-extrabold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" />
-                KT Remedial Files ({studyFiles.length})
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>KT Remedial Files ({studyFiles.length})</span>
               </button>
             </div>
           </div>

@@ -190,15 +190,15 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack min-w-0">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-xs font-semibold backdrop-blur-md">
-            <BarChart3 className="w-4 h-4 text-rose-300" />
-            Campus Intelligence, Audit Trail & Security Compliance
+      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md">
+            <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-300 shrink-0" />
+            <span>Campus Intelligence, Audit Trail & Security Compliance</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-black tracking-tight">
             Campus Analytics, Immutable Audit Logs & Access Matrix
           </h2>
           <p className="text-rose-100/90 text-xs sm:text-sm leading-relaxed">
@@ -208,30 +208,30 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
       </div>
 
       {/* Sub-Tab Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between gap-3 bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 shadow-sm min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
           <button
             onClick={() => setActiveSubTab('ANALYTICS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'ANALYTICS'
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === 'ANALYTICS'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
               }`}
           >
-            <BarChart3 className="w-4 h-4" />
-            <span>Campus Analytics & KPI Metrics</span>
+            <BarChart3 className="w-4 h-4 shrink-0" />
+            <span>Analytics & KPIs</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('AUDIT_LOGS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'AUDIT_LOGS'
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === 'AUDIT_LOGS'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
               }`}
           >
-            <History className="w-4 h-4" />
-            <span>Append-Only Audit Log Viewer</span>
+            <History className="w-4 h-4 shrink-0" />
+            <span>Audit Log Viewer</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeSubTab === 'AUDIT_LOGS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              className={`px-1.5 py-0.5 rounded-full text-[10px] ${activeSubTab === 'AUDIT_LOGS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                 }`}
             >
               {auditLogs.length}
@@ -240,14 +240,14 @@ export const AdminAnalyticsAndAudit: React.FC = () => {
 
           <button
             onClick={() => setActiveSubTab('CHECKLIST')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeSubTab === 'CHECKLIST'
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === 'CHECKLIST'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
               }`}
           >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Role-Access Security Checklist</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Security Checklist</span>
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold">
               8/8 Passed
             </span>
           </button>

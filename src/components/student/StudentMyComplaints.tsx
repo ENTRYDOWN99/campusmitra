@@ -110,22 +110,22 @@ export const StudentMyComplaints: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack min-w-0">
       {/* Top Navigation Switch between My Grievances and Public Board */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 shadow-sm min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap">
           <button
             onClick={() => setViewTab('MY_COMPLAINTS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               viewTab === 'MY_COMPLAINTS'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <ShieldCheck className="w-4 h-4" />
-            <span>My Submitted Grievances</span>
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>My Grievances</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                 viewTab === 'MY_COMPLAINTS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
@@ -135,14 +135,14 @@ export const StudentMyComplaints: React.FC = () => {
 
           <button
             onClick={() => setViewTab('PUBLIC_BOARD')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               viewTab === 'PUBLIC_BOARD'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <MessageSquareQuote className="w-4 h-4" />
-            <span>Campus Community Board</span>
+            <MessageSquareQuote className="w-4 h-4 shrink-0" />
+            <span>Public Board</span>
           </button>
         </div>
 

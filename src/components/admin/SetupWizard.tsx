@@ -107,16 +107,16 @@ export const SetupWizard: React.FC = () => {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start sm:self-auto max-w-full">
             {setupStatus.isComplete ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Setup Complete • Faculty Finder Ready
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Setup Complete • Faculty Finder Ready</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold border border-amber-300 shadow-xs">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
-                Setup Incomplete ({setupStatus.missingItems.join(', ')} Pending)
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>Setup Incomplete ({setupStatus.missingItems.join(', ')} Pending)</span>
               </span>
             )}
           </div>

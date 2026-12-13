@@ -88,10 +88,10 @@ export const AuditAndOversight: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('AUDIT_LOGS')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'AUDIT_LOGS'
                 ? 'bg-white text-violet-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -101,7 +101,7 @@ export const AuditAndOversight: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('IDENTITY_VAULT_OVERSIGHT')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'IDENTITY_VAULT_OVERSIGHT'
                 ? 'bg-white text-violet-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'

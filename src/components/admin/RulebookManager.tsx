@@ -210,15 +210,15 @@ export const RulebookManager: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack min-w-0">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-xs font-semibold backdrop-blur-md">
-            <BookOpen className="w-4 h-4 text-rose-300" />
-            Official Regulatory Engine & AI Knowledge Base
+      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md">
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-300 shrink-0" />
+            <span>Official Regulatory Engine & AI Knowledge Base</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-black tracking-tight">
             Manage College Rulebook & Chatbot Versions
           </h2>
           <p className="text-rose-100/90 text-xs sm:text-sm leading-relaxed">
@@ -228,20 +228,20 @@ export const RulebookManager: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 shadow-sm min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
           <button
             onClick={() => setActiveTab('VERSIONS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'VERSIONS'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Layers className="w-4 h-4" />
-            <span>Rulebook Versions & Rollback</span>
+            <Layers className="w-4 h-4 shrink-0" />
+            <span>Versions & Rollback</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                 activeTab === 'VERSIONS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
@@ -251,16 +251,16 @@ export const RulebookManager: React.FC = () => {
 
           <button
             onClick={handleOpenEditor}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'EDITOR'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Edit3 className="w-4 h-4" />
-            <span>Section Editor & Preview Tester</span>
+            <Edit3 className="w-4 h-4 shrink-0" />
+            <span>Editor & Preview</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                 activeTab === 'EDITOR' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}
             >
@@ -270,16 +270,16 @@ export const RulebookManager: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('UNANSWERED')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'UNANSWERED'
                 ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <HelpCircle className="w-4 h-4" />
-            <span>Unanswered Questions Log</span>
+            <HelpCircle className="w-4 h-4 shrink-0" />
+            <span>Unanswered Log</span>
             {unansweredLogs.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-bold">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-800 font-bold">
                 {unansweredLogs.length}
               </span>
             )}
@@ -287,8 +287,8 @@ export const RulebookManager: React.FC = () => {
         </div>
 
         {liveRulebook && (
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="text-xs text-slate-500 flex items-center gap-1.5 px-1 sm:px-0 shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span>Active Live Version:</span>
             <span className="font-extrabold text-slate-800">{liveRulebook.version}</span>
           </div>
@@ -298,20 +298,20 @@ export const RulebookManager: React.FC = () => {
       {/* ================= TAB 1: VERSIONS & ROLLBACK ================= */}
       {activeTab === 'VERSIONS' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {rulebooks.map((rb) => {
               const secCount = allSections.filter((s) => s.rulebookId === rb.id).length;
               return (
                 <div
                   key={rb.id}
-                  className={`bg-white rounded-2xl border p-5 shadow-sm space-y-4 transition-all ${
+                  className={`bg-white rounded-2xl border adaptive-card shadow-sm space-y-3 sm:space-y-4 transition-all min-w-0 ${
                     rb.isLive
                       ? 'border-emerald-300 ring-2 ring-emerald-500/20 bg-emerald-50/10'
                       : 'border-slate-200/80'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-lg font-black text-slate-900">{rb.version}</span>
                       {rb.isLive ? (
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
@@ -422,33 +422,33 @@ export const RulebookManager: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column (7 cols): Draft Editor & Clause List */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Edit3 className="w-4 h-4 text-rose-600" />
-                  Rulebook Draft Configuration
+                  <span>Rulebook Draft Configuration</span>
                 </h3>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleSaveVersion(false)}
-                    className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1"
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1"
                   >
                     <Save className="w-3.5 h-3.5" />
-                    Save Draft
+                    <span>Save Draft</span>
                   </button>
                   <button
                     onClick={() => handleSaveVersion(true)}
-                    className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-500/20 cursor-pointer flex items-center gap-1"
+                    className="min-h-[40px] px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-500/20 cursor-pointer flex items-center gap-1"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Publish as LIVE
+                    <span>Publish as LIVE</span>
                   </button>
                 </div>
               </div>
 
               {/* Version & Title fields */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Rulebook Title
                   </label>
@@ -597,7 +597,7 @@ export const RulebookManager: React.FC = () => {
 
       {/* ================= TAB 3: UNANSWERED QUESTIONS AUDIT ================= */}
       {activeTab === 'UNANSWERED' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-sm space-y-4">
           <div>
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-rose-600" />

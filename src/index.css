@@ -89,6 +89,8 @@
 }
 
 html {
+  width: 100%;
+  max-width: 100%;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
@@ -96,12 +98,28 @@ html {
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   background-color: #f8fafc;
   color: #0f172a;
   min-height: 100dvh;
   min-height: var(--app-dvh, 100dvh);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Safe-area utilities applied explicitly to chrome/fixed bars instead of body */

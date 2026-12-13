@@ -238,10 +238,10 @@ export const RoleAndPermissions: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl max-w-full overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('ROLE_ASSIGN')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'ROLE_ASSIGN'
                 ? 'bg-white text-violet-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -251,7 +251,7 @@ export const RoleAndPermissions: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('MODULE_PERMISSIONS')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'MODULE_PERMISSIONS'
                 ? 'bg-white text-violet-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'

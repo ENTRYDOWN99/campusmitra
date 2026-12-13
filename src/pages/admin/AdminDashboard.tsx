@@ -173,23 +173,23 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 7: Anonymous Community Chat & Review */}
         {activeTab === 'community' && (
-          <div className="space-y-4">
-            <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-xs">
+          <div className="space-y-4 min-w-0">
+            <div className="flex sm:inline-flex w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar rounded-xl bg-white border border-slate-200 p-1 shadow-xs gap-1">
               <button
                 type="button"
                 onClick={() => setCommunitySubView('REVIEW')}
-                className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-initial min-h-[44px] px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   communitySubView === 'REVIEW'
                     ? 'bg-rose-600 text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Moderation & Private Threads
+                Moderation & Threads
               </button>
               <button
                 type="button"
                 onClick={() => setCommunitySubView('PUBLIC')}
-                className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-initial min-h-[44px] px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   communitySubView === 'PUBLIC'
                     ? 'bg-rose-600 text-white'
                     : 'text-slate-600 hover:text-slate-900'

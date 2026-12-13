@@ -136,12 +136,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     : 0;
 
   return (
-    <div className="app-shell bg-slate-50 flex flex-col antialiased">
+    <div className="app-shell w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col antialiased">
       {/* Top Prototype Disclaimer */}
       <PrototypeDisclaimer />
 
       {/* Main App Header */}
-      <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30 shadow-xs w-full max-w-full">
         <div className="max-w-7xl mx-auto app-header-inner flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
@@ -370,7 +370,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         )}
 
         {/* Content Area */}
-        <main className="flex-1 min-w-0 app-main">
+        <main className="flex-1 w-full max-w-full min-w-0 overflow-x-clip app-main">
           {children}
         </main>
       </div>

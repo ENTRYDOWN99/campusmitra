@@ -195,15 +195,15 @@ export const AdminComplaintsModerator: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack min-w-0">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-xs font-semibold backdrop-blur-md">
-            <ShieldAlert className="w-4 h-4 text-rose-300" />
-            Administrative Moderation & Audited Identity Vault
+      <div className="bg-gradient-to-r from-rose-900 via-pink-900 to-slate-900 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md">
+            <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-300 shrink-0" />
+            <span>Administrative Moderation & Audited Identity Vault</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-black tracking-tight">
             Grievance Moderation & Escalation Control
           </h2>
           <p className="text-rose-100/90 text-xs sm:text-sm leading-relaxed">
@@ -214,9 +214,9 @@ export const AdminComplaintsModerator: React.FC = () => {
       </div>
 
       {/* Filter Tabs & Stats Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 text-xs font-bold text-slate-400 mr-2">
+      <div className="pb-3 border-b border-slate-200 min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
+          <div className="flex items-center gap-1 text-xs font-bold text-slate-400 mr-1 shrink-0">
             <Filter className="w-3.5 h-3.5" />
             <span>Filter:</span>
           </div>
@@ -241,7 +241,7 @@ export const AdminComplaintsModerator: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   statusFilter === tab.id
                     ? tab.id === 'ESCALATED'
                       ? 'bg-rose-600 text-white shadow-sm'
