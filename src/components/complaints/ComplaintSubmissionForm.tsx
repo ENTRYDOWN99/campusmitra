@@ -188,15 +188,15 @@ export const ComplaintSubmissionForm: React.FC<Props> = ({ onSuccess }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="app-stack">
       {/* Privacy Guarantee Banner */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl space-y-3">
+      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur-md">
             <ShieldCheck className="w-4 h-4 text-blue-400" />
             Complete Anonymity & Zero-Retaliation Policy
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-black tracking-tight">
             Submit a Campus Grievance with Absolute Privacy
           </h2>
           <p className="text-blue-100/90 text-xs sm:text-sm leading-relaxed">
@@ -206,7 +206,7 @@ export const ComplaintSubmissionForm: React.FC<Props> = ({ onSuccess }) => {
       </div>
 
       {/* Main Submission Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-sm">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* 1. Category Selection */}
           <div>

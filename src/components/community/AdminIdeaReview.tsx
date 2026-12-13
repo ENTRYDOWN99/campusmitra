@@ -184,9 +184,9 @@ export const AdminIdeaReview: React.FC = () => {
   );
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="app-stack animate-fade-in">
       {/* Header & Community Selector */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -267,7 +267,7 @@ export const AdminIdeaReview: React.FC = () => {
             return (
               <div
                 key={idea.id}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4"
+                className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-3 sm:space-y-4"
               >
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">

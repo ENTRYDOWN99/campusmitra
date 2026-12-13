@@ -9,13 +9,19 @@ import { FacultyDashboard } from './pages/faculty/FacultyDashboard';
 import { SuperAdminDashboard } from './pages/superadmin/SuperAdminDashboard';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { AccessDenied } from './components/common/AccessDenied';
+import { useViewportProfile } from './hooks/useViewportProfile';
+
+const ViewportController: React.FC = () => {
+  useViewportProfile(true);
+  return null;
+};
 
 const RootRedirect: React.FC = () => {
   const { currentUser, role, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="app-shell bg-slate-50 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -42,6 +48,7 @@ const RootRedirect: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
+      <ViewportController />
       <AuthProvider>
         <ToastProvider>
           <Routes>

@@ -3,27 +3,182 @@
 :root {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   color-scheme: light;
+
+  /* Fluid mobile-first layout tokens (automatically updated by viewport tiers) */
+  --app-dvh: 100dvh;
+  --page-px: 0.75rem;
+  --page-py: 0.875rem;
+  --card-p: 1rem;
+  --hero-p: 1rem;
+  --stack-gap: 1rem;
+  --header-h: 3.5rem;
+  --bottom-nav-h: calc(3.625rem + env(safe-area-inset-bottom, 0px));
+  --chat-panel-h: clamp(270px, calc(var(--app-dvh, 100dvh) - 16.5rem), 560px);
+  --thread-panel-h: clamp(170px, calc(var(--app-dvh, 100dvh) - 21rem), 420px);
+}
+
+/* Compact phones (<= 360px wide) */
+@media (max-width: 360px) {
+  :root {
+    --page-px: 0.625rem;
+    --card-p: 0.875rem;
+    --hero-p: 0.875rem;
+    --stack-gap: 0.75rem;
+    --header-h: 3.25rem;
+  }
+}
+
+:root[data-phone-width="compact"] {
+  --page-px: 0.625rem;
+  --card-p: 0.875rem;
+  --hero-p: 0.875rem;
+  --stack-gap: 0.75rem;
+  --header-h: 3.25rem;
+}
+
+/* Large phones (415px - 639px) */
+:root[data-phone-width="large"] {
+  --page-px: 1rem;
+  --page-py: 1rem;
+  --card-p: 1.125rem;
+  --hero-p: 1.25rem;
+  --stack-gap: 1.125rem;
+}
+
+/* Tablets (640px - 1023px) */
+@media (min-width: 640px) {
+  :root {
+    --page-px: 1.5rem;
+    --page-py: 1.25rem;
+    --card-p: 1.375rem;
+    --hero-p: 1.625rem;
+    --stack-gap: 1.375rem;
+    --header-h: 3.75rem;
+  }
+}
+
+/* Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  :root {
+    --page-px: 2rem;
+    --page-py: 1.75rem;
+    --card-p: 1.5rem;
+    --hero-p: 2rem;
+    --stack-gap: 1.5rem;
+    --header-h: 4rem;
+    --bottom-nav-h: 0px;
+  }
+}
+
+/* Short or landscape phones: automatically reclaim vertical space */
+:root[data-phone-height="short"],
+:root[data-landscape-phone="true"] {
+  --page-py: 0.625rem;
+  --hero-p: 0.875rem;
+  --stack-gap: 0.75rem;
+  --header-h: 3.125rem;
+  --chat-panel-h: clamp(220px, calc(var(--app-dvh, 100dvh) - 12rem), 390px);
+  --thread-panel-h: clamp(140px, calc(var(--app-dvh, 100dvh) - 14.5rem), 280px);
+}
+
+/* Virtual keyboard open on phone: collapse bottom bar space */
+:root[data-keyboard-open="true"] {
+  --bottom-nav-h: 0px;
+  --chat-panel-h: clamp(200px, calc(var(--app-dvh, 100dvh) - 9rem), 360px);
+  --thread-panel-h: clamp(130px, calc(var(--app-dvh, 100dvh) - 10rem), 260px);
+}
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   padding: 0;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
   background-color: #f8fafc;
   color: #0f172a;
-  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: var(--app-dvh, 100dvh);
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-.pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+/* Safe-area utilities applied explicitly to chrome/fixed bars instead of body */
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .pt-safe {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+
+.pb-safe {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom, 0px));
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Adaptive shell & layout primitives */
+.app-shell {
+  min-height: 100dvh;
+  min-height: var(--app-dvh, 100dvh);
+}
+
+.app-header-inner {
+  height: var(--header-h);
+  padding-left: max(var(--page-px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-px), env(safe-area-inset-right, 0px));
+}
+
+.app-main {
+  padding: var(--page-py) max(var(--page-px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-px), env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--page-py) + var(--bottom-nav-h));
+}
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+.adaptive-card {
+  padding: var(--card-p);
+}
+
+.adaptive-hero {
+  padding: var(--hero-p);
+}
+
+.adaptive-modal-overlay {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.adaptive-modal-panel {
+  padding: var(--card-p);
+  max-height: calc(var(--app-dvh, 100dvh) - 1.5rem);
+  overflow-y: auto;
+}
+
+.adaptive-chat-panel {
+  height: var(--chat-panel-h);
+}
+
+.adaptive-thread-scroll {
+  min-height: 150px;
+  max-height: var(--thread-panel-h);
+}
+
+/* Hide mobile bottom nav while typing on a virtual keyboard */
+:root[data-keyboard-open="true"] .mobile-bottom-nav {
+  display: none;
 }
 
 /* Custom scrollbars */

@@ -193,7 +193,7 @@ export const StudentFacultyFinder: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="app-stack animate-fade-in">
       {/* Required Setup Incomplete Banner */}
       <SetupIncompleteBanner status={setupStatus} showAdminAction={false} />
 
@@ -212,8 +212,8 @@ export const StudentFacultyFinder: React.FC = () => {
       )}
 
       {/* Search & Header Bar */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-5">
+      <div className="bg-white adaptive-card rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5">
           <div>
             <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
               <Compass className="w-6 h-6 text-blue-600" />
@@ -398,7 +398,7 @@ export const StudentFacultyFinder: React.FC = () => {
 
       {/* Student Booked Appointments Card */}
       {myAppointments.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-xs">
           <h3 className="font-bold text-slate-900 text-base mb-4 flex items-center gap-2">
             <Calendar className="w-5 h-5 text-blue-600" />
             My Booked Consultations ({myAppointments.length})
@@ -471,8 +471,8 @@ export const StudentFacultyFinder: React.FC = () => {
 
       {/* Modal 1: Join Virtual Queue */}
       {joiningFaculty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center adaptive-modal-overlay bg-slate-900/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full adaptive-modal-panel shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900">Join Virtual Queue (Path 1)</h3>
@@ -532,8 +532,8 @@ export const StudentFacultyFinder: React.FC = () => {
 
       {/* Modal 2: Book Appointment (Path 2 with Double-Booking Prevention) */}
       {bookingFaculty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center adaptive-modal-overlay bg-slate-900/50 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full adaptive-modal-panel shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900">Book Appointment (Path 2)</h3>

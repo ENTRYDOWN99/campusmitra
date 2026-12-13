@@ -118,7 +118,7 @@ export const SystemSettingsPage: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSaveClick} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+      <form onSubmit={handleSaveClick} className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-5 sm:space-y-6">
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
             <Building2 className="w-4 h-4 text-violet-600" />

@@ -107,19 +107,19 @@ export const FacultyDashboard: React.FC = () => {
       title="Faculty & HOD Hub"
       subtitle={`${currentUser?.fullName || 'Faculty'} ${currentUser?.isHOD ? '• Head of Department' : '• Faculty'}`}
     >
-      <div className="space-y-6">
+      <div className="app-stack">
         {/* Top Welcome Card with Green Theme */}
-        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-500/15 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-xl shadow-emerald-500/15 relative overflow-hidden">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 pointer-events-none transform skew-x-12" />
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold backdrop-blur-md mb-3">
-              <Activity className="w-3.5 h-3.5 text-emerald-200" />
-              Faculty Workspace (Green Accent) {currentUser?.isHOD && '• HOD Privileges'}
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-[11px] sm:text-xs font-semibold backdrop-blur-md mb-2 sm:mb-3">
+              <Activity className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
+              <span>Faculty Workspace (Green Accent) {currentUser?.isHOD && '• HOD Privileges'}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
               Welcome, {currentUser?.fullName}!
             </h1>
-            <p className="text-emerald-100 text-sm mt-1 leading-relaxed">
+            <p className="text-emerald-100 text-xs sm:text-sm mt-1 leading-relaxed">
               Broadcast your real-time availability to students, manage your student virtual queue, accept consultation appointments, and upload study notes for KT batches.
             </p>
           </div>

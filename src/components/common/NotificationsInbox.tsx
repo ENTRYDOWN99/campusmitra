@@ -166,7 +166,7 @@ export const NotificationsInbox: React.FC<Props> = ({ onNavigateTab, inline = fa
         </div>
 
         {/* Notifications List */}
-        <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-100">
+        <div className="max-h-[min(600px,calc(var(--app-dvh,100dvh)-15rem))] overflow-y-auto divide-y divide-slate-100">
           {filtered.length === 0 ? (
             <div className="py-16 text-center text-slate-400 text-sm space-y-2">
               <Bell className="w-8 h-8 mx-auto text-slate-300 mb-2" />
@@ -245,13 +245,13 @@ export const NotificationsInbox: React.FC<Props> = ({ onNavigateTab, inline = fa
       {/* Bell Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+        className="relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
         aria-label="View notifications inbox"
         title="Notifications Inbox"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center animate-pulse">
+          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center animate-pulse">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -259,7 +259,7 @@ export const NotificationsInbox: React.FC<Props> = ({ onNavigateTab, inline = fa
 
       {/* Popover Inbox Drawer */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-[calc(var(--header-h)+2.75rem+env(safe-area-inset-top,0px))] sm:top-auto sm:mt-2 w-auto sm:w-96 bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
           <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -310,7 +310,7 @@ export const NotificationsInbox: React.FC<Props> = ({ onNavigateTab, inline = fa
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[min(22rem,calc(var(--app-dvh,100dvh)-11rem))] overflow-y-auto divide-y divide-slate-100">
             {filtered.length === 0 ? (
               <div className="py-12 text-center text-slate-400 text-xs space-y-1">
                 <Bell className="w-6 h-6 mx-auto text-slate-300 mb-1" />

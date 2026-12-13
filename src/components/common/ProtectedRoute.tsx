@@ -18,7 +18,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+      <div className="app-shell bg-slate-50 flex flex-col items-center justify-center px-[var(--page-px)] py-[var(--page-py)]">
         <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mb-3" />
         <p className="text-sm font-medium text-slate-600">Verifying session permissions...</p>
       </div>

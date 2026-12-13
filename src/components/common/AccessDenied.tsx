@@ -28,8 +28,8 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({ requiredRole }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-rose-100 p-8 text-center animate-fade-in">
+    <div className="app-shell bg-slate-50 flex items-center justify-center px-[var(--page-px)] py-[var(--page-py)] pb-safe">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-rose-100 adaptive-card text-center animate-fade-in">
         <div className="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-5 border-2 border-rose-200">
           <ShieldX className="w-8 h-8" />
         </div>

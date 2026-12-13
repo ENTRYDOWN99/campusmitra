@@ -263,9 +263,9 @@ export const CommunityChat: React.FC = () => {
   }
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="app-stack animate-fade-in">
       {/* Header & Honest Privacy Notice */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-3 sm:space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -405,7 +405,7 @@ export const CommunityChat: React.FC = () => {
           {/* Idea Composer */}
           <form
             onSubmit={handlePostIdea}
-            className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3"
+            className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <label
@@ -493,7 +493,7 @@ export const CommunityChat: React.FC = () => {
                 return (
                   <article
                     key={idea.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3"
+                    className="bg-white rounded-2xl border border-slate-200 adaptive-card shadow-xs space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -578,8 +578,8 @@ export const CommunityChat: React.FC = () => {
 
       {/* Report Modal */}
       {reportTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center adaptive-modal-overlay bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full adaptive-modal-panel shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Flag className="w-4 h-4 text-rose-600" />

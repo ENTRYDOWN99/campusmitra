@@ -651,8 +651,8 @@ export const RulebookManager: React.FC = () => {
 
       {/* ================= MODAL: EDIT SECTION ================= */}
       {editingIndex !== null && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center adaptive-modal-overlay">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 max-w-lg w-full adaptive-modal-panel shadow-2xl space-y-4">
             <h3 className="text-base font-extrabold text-slate-900">
               Edit Clause: {editClause}
             </h3>

@@ -123,20 +123,20 @@ export const AdminDashboard: React.FC = () => {
       title="Admin Control Center"
       subtitle={`${currentUser?.fullName || 'Administrator'} • ${currentUser?.isSuperAdmin ? 'Super Admin' : 'Admin'}`}
     >
-      <div className="space-y-6">
+      <div className="app-stack">
         {/* Top Welcome Card with Pink/Red Theme */}
-        <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-rose-500/15 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-xl shadow-rose-500/15 relative overflow-hidden">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 pointer-events-none transform skew-x-12" />
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-pink-100 text-xs font-semibold backdrop-blur-md mb-3">
-                <Shield className="w-3.5 h-3.5 text-pink-200" />
-                {isSuperAdmin ? 'Super Admin in Admin Workspace' : 'Administrative Root (Pink / Red Accent)'}
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 text-pink-100 text-[11px] sm:text-xs font-semibold backdrop-blur-md mb-2 sm:mb-3">
+                <Shield className="w-3.5 h-3.5 text-pink-200 shrink-0" />
+                <span>{isSuperAdmin ? 'Super Admin in Admin Workspace' : 'Administrative Root (Pink / Red Accent)'}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
                 Admin Workspace: {currentUser?.fullName}
               </h1>
-              <p className="text-pink-100 text-sm mt-1 leading-relaxed">
+              <p className="text-pink-100 text-xs sm:text-sm mt-1 leading-relaxed">
                 Full control over college foundational configuration, role delegations, complaints moderation with audited identity vault access, and university KT publications.
               </p>
             </div>
@@ -144,7 +144,7 @@ export const AdminDashboard: React.FC = () => {
             {isSuperAdmin && (
               <button
                 onClick={() => navigate('/super-admin')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/20 hover:bg-white/30 border border-white/25 text-white rounded-xl text-xs font-semibold backdrop-blur-md shadow-xs transition-all shrink-0 self-start md:self-center"
+                className="min-h-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/25 text-white rounded-xl text-xs font-semibold backdrop-blur-md shadow-xs transition-all shrink-0 self-start md:self-center"
               >
                 <span>Return to Super Admin Portal</span>
                 <ExternalLink className="w-4 h-4 text-pink-200" />

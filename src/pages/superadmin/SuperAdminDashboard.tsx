@@ -72,17 +72,17 @@ export const SuperAdminDashboard: React.FC = () => {
       title="Super Admin Portal"
       subtitle={`${currentUser?.fullName || 'Super Admin'} • Root Authority`}
     >
-      <div className="space-y-6">
+      <div className="app-stack">
         {/* Welcome Banner - Violet Theme */}
-        <div className="bg-gradient-to-r from-violet-700 via-purple-700 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-violet-500/15 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-violet-700 via-purple-700 to-indigo-800 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-xl shadow-violet-500/15 relative overflow-hidden">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 pointer-events-none transform skew-x-12" />
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-violet-100 text-xs font-semibold backdrop-blur-md">
-                <Crown className="w-3.5 h-3.5 text-amber-300" />
-                Super Admin Root Authority (Violet Theme)
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+            <div className="max-w-2xl space-y-1.5 sm:space-y-2">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 text-violet-100 text-[11px] sm:text-xs font-semibold backdrop-blur-md">
+                <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>Super Admin Root Authority (Violet Theme)</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
                 Super Admin Portal: {currentUser?.fullName}
               </h1>
               <p className="text-violet-100 text-xs sm:text-sm leading-relaxed">
@@ -92,7 +92,7 @@ export const SuperAdminDashboard: React.FC = () => {
 
             <button
               onClick={() => navigate('/admin')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-xl text-xs font-semibold backdrop-blur-md shadow-xs transition-all shrink-0 self-start md:self-center"
+              className="min-h-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-xl text-xs font-semibold backdrop-blur-md shadow-xs transition-all shrink-0 self-start md:self-center"
             >
               <span>Open Admin View (/admin)</span>
               <ExternalLink className="w-4 h-4 text-violet-200" />

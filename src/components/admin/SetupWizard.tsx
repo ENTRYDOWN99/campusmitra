@@ -162,7 +162,7 @@ export const SetupWizard: React.FC = () => {
       </div>
 
       {/* Active Step Content */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs min-h-[420px]">
+      <div className="bg-white adaptive-card rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs min-h-[220px] sm:min-h-[420px]">
         {activeStep === 1 && (
           <DepartmentManager
             departments={departments}

@@ -201,8 +201,8 @@ export const RulebookChatbot: React.FC<Props> = ({
 
       {/* Chat Thread Window */}
       <div
-        className={`bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 shadow-sm flex flex-col justify-between ${
-          compactMode ? 'h-[480px]' : 'h-[580px]'
+        className={`bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-sm flex flex-col justify-between ${
+          compactMode ? 'min-h-[240px] max-h-[480px] h-[calc(var(--app-dvh,100dvh)-14rem)]' : 'adaptive-chat-panel'
         }`}
       >
         <div className="overflow-y-auto space-y-4 pr-1">
@@ -342,8 +342,8 @@ export const RulebookChatbot: React.FC<Props> = ({
 
       {/* Citation Modal Popup */}
       {selectedCitation && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center adaptive-modal-overlay">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 max-w-lg w-full adaptive-modal-panel shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">

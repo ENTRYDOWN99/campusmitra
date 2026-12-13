@@ -16,10 +16,13 @@ import { DEMO_MODE, DEMO_OTP } from '../firebase/config';
 import { DEMO_USERS } from '../firebase/seed';
 import { RoleBadge } from '../components/common/RoleBadge';
 import { PrototypeDisclaimer } from '../components/common/PrototypeDisclaimer';
+import { useViewportProfile } from '../hooks/useViewportProfile';
 
 export const Login: React.FC = () => {
   const { loginWithEmail, verifyOtp, error, pendingEmail, resetAuthState, isLoading } = useAuth();
   const navigate = useNavigate();
+  const viewport = useViewportProfile();
+  const isCompactHeight = viewport.heightTier === 'short' || viewport.isLandscapePhone;
 
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -76,26 +79,32 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+    <div className="app-shell bg-slate-50 flex flex-col justify-between pb-safe">
       <PrototypeDisclaimer />
 
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="max-w-md w-full animate-fade-in space-y-6">
+      <div className="flex-1 flex items-center justify-center px-[var(--page-px)] py-[var(--page-py)]">
+        <div className={`max-w-md w-full animate-fade-in ${isCompactHeight ? 'space-y-3' : 'space-y-4 sm:space-y-6'}`}>
           {/* Header & Logo */}
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-700 text-white shadow-xl shadow-blue-500/20 mb-4 ring-8 ring-blue-50">
-              <GraduationCap className="w-9 h-9" />
+            <div
+              className={`inline-flex items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/20 ${
+                isCompactHeight
+                  ? 'w-11 h-11 mb-2 ring-4 ring-blue-50'
+                  : 'w-12 h-12 sm:w-16 sm:h-16 mb-2.5 sm:mb-4 ring-4 sm:ring-8 ring-blue-50'
+              }`}
+            >
+              <GraduationCap className={isCompactHeight ? 'w-6 h-6' : 'w-6 h-6 sm:w-9 sm:h-9'} />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               CampusMitra
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
               Role-Based Smart College Campus Web App
             </p>
           </div>
 
           {/* Main Card */}
-          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/80 p-6 sm:p-8">
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/80 adaptive-card">
             {/* Step 1: Email Form */}
             {step === 'EMAIL' && (
               <form onSubmit={handleEmailSubmit} className="space-y-4">
@@ -263,15 +272,15 @@ export const Login: React.FC = () => {
           </div>
 
           {/* Footer Features */}
-          <div className="flex items-center justify-center gap-6 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
               Role-checked Routing
             </span>
-            <span>•</span>
+            <span className="hidden min-[360px]:inline">&bull;</span>
             <span className="flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-blue-500" />
-              PWA Ready
+              Web &amp; Android Ready
             </span>
           </div>
         </div>

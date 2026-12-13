@@ -95,19 +95,19 @@ export const StudentDashboard: React.FC = () => {
       title="Student Portal"
       subtitle={`Welcome, ${currentUser?.fullName || 'Student'} (${currentUser?.studentRollNo || 'Roll N/A'})`}
     >
-      <div className="space-y-6">
+      <div className="app-stack">
         {/* Top Welcome Card */}
-        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-500/15 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 rounded-2xl sm:rounded-3xl adaptive-hero text-white shadow-xl shadow-blue-500/15 relative overflow-hidden">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 pointer-events-none transform skew-x-12" />
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-semibold backdrop-blur-md mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-              Student Workspace (Blue Accent)
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/15 text-blue-100 text-[11px] sm:text-xs font-semibold backdrop-blur-md mb-2 sm:mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
+              <span>Student Workspace (Blue Accent)</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
               Hello, {currentUser?.fullName}!
             </h1>
-            <p className="text-blue-100 text-sm mt-1 leading-relaxed">
+            <p className="text-blue-100 text-xs sm:text-sm mt-1 leading-relaxed">
               Find faculty cabin locations, join virtual queues with live tokens, book consultation appointments, submit anonymous complaints, and track your KT status.
             </p>
           </div>

@@ -33,7 +33,7 @@ export const StudentQueueTicket: React.FC<StudentQueueTicketProps> = ({
 
   return (
     <div
-      className={`rounded-3xl border-2 p-6 shadow-xl transition-all animate-fade-in relative overflow-hidden ${
+      className={`rounded-2xl sm:rounded-3xl border-2 adaptive-card shadow-xl transition-all animate-fade-in relative overflow-hidden ${
         isCalled
           ? 'bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-700 text-white border-emerald-400 ring-4 ring-emerald-400/40'
           : 'bg-white text-slate-900 border-blue-400 ring-4 ring-blue-500/10'
@@ -68,10 +68,10 @@ export const StudentQueueTicket: React.FC<StudentQueueTicketProps> = ({
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
           <div>
-            <div className="flex items-baseline gap-3">
-              <span className="text-4xl sm:text-5xl font-black tracking-tight">
+            <div className="flex flex-wrap items-baseline gap-2 sm:gap-3">
+              <span className="text-3xl sm:text-5xl font-black tracking-tight">
                 Token #{entry.tokenNumber}
               </span>
               <span

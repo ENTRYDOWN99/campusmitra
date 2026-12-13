@@ -152,7 +152,7 @@ export const PrivateThread: React.FC<PrivateThreadProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+      <div className="adaptive-card border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         <div className="flex items-center gap-2 min-w-0">
           {onBack && (
             <button
@@ -224,7 +224,7 @@ export const PrivateThread: React.FC<PrivateThreadProps> = ({
       )}
 
       {/* Messages List */}
-      <div className="p-4 space-y-3 max-h-[380px] min-h-[220px] overflow-y-auto bg-slate-50/50">
+      <div className="adaptive-card space-y-3 adaptive-thread-scroll overflow-y-auto bg-slate-50/50">
         {messages.length === 0 ? (
           <div className="text-center py-8 text-xs text-slate-400">
             No messages yet. Start the conversation below.
@@ -299,7 +299,7 @@ export const PrivateThread: React.FC<PrivateThreadProps> = ({
           This private thread has been closed.
         </div>
       ) : (
-        <form onSubmit={handleSend} className="p-3 border-t border-slate-200 bg-white pb-safe">
+        <form onSubmit={handleSend} className="p-2.5 sm:p-3 border-t border-slate-200 bg-white">
           <div className="flex items-end gap-2">
             <textarea
               rows={2}

@@ -1494,8 +1494,8 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
 
       {/* Rejection Reason Modal */}
       {rejectModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center adaptive-modal-overlay">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full adaptive-modal-panel shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600" />
@@ -1546,8 +1546,8 @@ CS-2023-031, Sameer Khan, sameer@campusmitra.edu, CS401, Distributed Systems & C
 
       {/* Edit Note Metadata Modal */}
       {editNoteModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center adaptive-modal-overlay">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full adaptive-modal-panel shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                 <Edit3 className="w-4 h-4 text-blue-600" />

@@ -290,7 +290,7 @@ export const RoleAndPermissions: React.FC = () => {
                 placeholder="Search user or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none w-56 sm:w-64"
+                className="pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:outline-none w-full sm:w-64"
               />
             </div>
           </div>

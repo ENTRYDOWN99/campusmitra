@@ -176,7 +176,7 @@ export const DepartmentNotesLibrary: React.FC = () => {
   }, [notes, selectedAcademicYearId, currentAcademicYear, selectedSubjectId, currentSubject, selectedExamYear, searchQuery]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 adaptive-card shadow-sm space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
